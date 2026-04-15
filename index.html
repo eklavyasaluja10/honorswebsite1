@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3e;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6c63ff, #ff6584, #43e97b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  .header p { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  .tab-bar {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--text); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .content { padding: 16px; max-width: 900px; margin: 0 auto; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .week-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .week-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .week-card.active { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+
+  .week-num {
+    font-size: 0.65rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: var(--mono);
+  }
+  .week-title { font-size: 0.8rem; font-weight: 600; margin-top: 4px; line-height: 1.3; }
+
+  .week-detail { display: none; }
+  .week-detail.active { display: block; }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 20px 0 10px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .concept-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .concept-box h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--accent3);
+  }
+
+  .concept-box p, .concept-box li {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: #ccc;
+  }
+  .concept-box ul { padding-left: 16px; }
+  .concept-box li { margin-bottom: 4px; }
+
+  .formula-box {
+    background: #0d0d1a;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: #a8ff78;
+    overflow-x: auto;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin: 2px;
+  }
+  .tag-high { background: rgba(255,101,132,0.2); color: var(--accent2); border: 1px solid var(--accent2); }
+  .tag-med { background: rgba(247,151,30,0.2); color: var(--accent4); border: 1px solid var(--accent4); }
+  .tag-algo { background: rgba(108,99,255,0.2); color: var(--accent); border: 1px solid var(--accent); }
+
+  .table-wrap { overflow-x: auto; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th { background: rgba(108,99,255,0.2); color: var(--accent); padding: 8px; text-align: left; font-weight: 700; border-bottom: 1px solid var(--border); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--border); color: #ccc; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .diagram {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 12px 0;
+    text-align: center;
+  }
+
+  /* SVG diagrams inline */
+  .diagram svg { max-width: 100%; height: auto; }
+
+  .insight-box {
+    background: rgba(67,233,123,0.08);
+    border-left: 3px solid var(--accent3);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 0.8rem;
+    color: #b8f5d0;
+  }
+
+  .warning-box {
+    background: rgba(255,101,132,0.08);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 0.8rem;
+    color: #ffd0da;
+  }
+
+  /* MCQ Section */
+  .mcq-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .mcq-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .mcq-card.correct { border-color: var(--accent3); }
+  .mcq-card.wrong { border-color: var(--accent2); }
+
+  .mcq-q {
+    font-size: 0.83rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  .mcq-meta {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 6px; }
+
+  .option {
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 0.78rem;
+    transition: all 0.15s;
+    text-align: left;
+    color: var(--text);
+    font-family: var(--sans);
+  }
+  .option:hover:not(:disabled) { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+  .option.correct-ans { background: rgba(67,233,123,0.15); border-color: var(--accent3); color: #43e97b; }
+  .option.wrong-ans { background: rgba(255,101,132,0.15); border-color: var(--accent2); color: #ff6584; }
+  .option:disabled { cursor: default; }
+
+  .explanation {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(108,99,255,0.08);
+    border-radius: 7px;
+    font-size: 0.76rem;
+    color: #b0b0cc;
+    line-height: 1.5;
+  }
+  .explanation.show { display: block; }
+
+  .score-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .score-num { font-size: 1.8rem; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+  .score-label { font-size: 0.75rem; color: var(--muted); }
+
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+
+  .reset-btn {
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--accent2);
+    background: transparent;
+    color: var(--accent2);
+    font-size: 0.75rem;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: rgba(255,101,132,0.15); }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-family: var(--sans);
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .week-header {
+    background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(67,233,123,0.05));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .week-header h2 { font-size: 1.1rem; font-weight: 700; }
+  .week-header p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  .collapsible-section { margin-bottom: 8px; }
+  .collapsible-btn {
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .collapsible-btn:hover { border-color: var(--accent); }
+  .collapsible-btn.open { border-color: var(--accent); background: rgba(108,99,255,0.08); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .collapsible-content {
+    display: none;
+    padding: 14px;
+    background: rgba(108,99,255,0.04);
+    border: 1px solid var(--accent);
+    border-top: none;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  .collapsible-content.open { display: block; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .two-col { grid-template-columns: 1fr; } }
+
+  .highlight { color: var(--accent4); font-weight: 700; }
+  .code { font-family: var(--mono); background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; font-size: 0.85em; }
+
+  .stat-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; flex: 1; min-width: 80px; text-align: center; }
+  .stat-val { font-size: 1.2rem; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+  .stat-lab { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+
+  .cheatsheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .cheat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .cheat-card h4 { font-size: 0.8rem; font-weight: 700; color: var(--accent2); margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .cheat-card p { font-size: 0.72rem; color: #ccc; line-height: 1.6; }
+  .cheat-card .f { font-family: var(--mono); color: #a8ff78; font-size: 0.72rem; }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🧠 NPTEL ML — Complete Exam Prep</h1>
+  <p>All 13 weeks • Missing topics covered • 100 MCQs • Diagrams & Formulas</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('weeks')">📚 All Weeks</button>
+  <button class="tab" onclick="showTab('mcq')">🎯 100 MCQs</button>
+  <button class="tab" onclick="showTab('cheatsheet')">⚡ Cheat Sheet</button>
+  <button class="tab" onclick="showTab('diagrams')">📊 Diagrams</button>
+</div>
+
+<div class="content">
+
+<!-- ==================== WEEKS PAGE ==================== -->
+<div id="page-weeks" class="page active">
+  <div id="week-list">
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val">13</div><div class="stat-lab">Weeks</div></div>
+      <div class="stat"><div class="stat-val">45+</div><div class="stat-lab">Concepts</div></div>
+      <div class="stat"><div class="stat-val">30+</div><div class="stat-lab">Formulas</div></div>
+      <div class="stat"><div class="stat-val">100</div><div class="stat-lab">MCQs</div></div>
+    </div>
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+  <div id="week-detail-view"></div>
+</div>
+
+<!-- ==================== MCQ PAGE ==================== -->
+<div id="page-mcq" class="page">
+  <div class="score-bar">
+    <div>
+      <div class="score-num" id="scoreNum">0/0</div>
+      <div class="score-label">Questions Answered</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <button class="reset-btn" onclick="resetMCQ()">↺ Reset</button>
+  </div>
+  <div class="mcq-filters" id="mcqFilters"></div>
+  <div id="mcqContainer"></div>
+</div>
+
+<!-- ==================== CHEAT SHEET ==================== -->
+<div id="page-cheatsheet" class="page">
+  <div class="section-title">⚡ Ultimate Cheat Sheet</div>
+  <div class="cheatsheet-grid" id="cheatGrid"></div>
+</div>
+
+<!-- ==================== DIAGRAMS ==================== -->
+<div id="page-diagrams" class="page">
+  <div id="diagramsContainer"></div>
+</div>
+
+</div><!-- end content -->
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const WEEKS = [
+  {
+    id: 0,
+    title: "Probability, Linear Algebra, Convex Optimization",
+    short: "Math Recap",
+    color: "#6c63ff",
+    topics: [
+      {
+        name: "Probability Basics",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Random Variables & Distributions</h4>
+            <ul>
+              <li><strong>Discrete RV:</strong> PMF — P(X=x), exact probabilities. Example: coin flip.</li>
+              <li><strong>Continuous RV:</strong> PDF — f(x), gives density. P(a≤X≤b) = ∫f(x)dx</li>
+              <li><strong>Key rule:</strong> PDF value can be >1, PMF value cannot exceed 1</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Key Formulas</h4>
+            <div class="formula-box">E[X] = Σ x·P(x)  [discrete]
+E[X] = ∫ x·f(x)dx  [continuous]
+Var(X) = E[X²] - (E[X])²
+Var(X) = E[(X-μ)²]</div>
+          </div>
+          <div class="concept-box">
+            <h4>Conditional Probability & Bayes</h4>
+            <div class="formula-box">P(A|B) = P(A∩B) / P(B)
+P(A|B) = P(B|A)·P(A) / P(B)   ← Bayes Theorem
+Posterior ∝ Likelihood × Prior</div>
+            <p>🎯 <strong>Exam trigger:</strong> "given that" → conditional; "reverse" → Bayes</p>
+          </div>`,
+      },
+      {
+        name: "Linear Algebra for ML",
+        tag: "med",
+        content: `
+          <div class="concept-box">
+            <h4>Vectors & Dot Product</h4>
+            <div class="formula-box">w·x = w₁x₁ + w₂x₂ + ... + wₙxₙ  ← prediction core
+||x|| = √(x₁² + x₂² + ... + xₙ²)  ← Euclidean norm</div>
+            <p>Dot product = weighted sum = the backbone of ALL linear ML models</p>
+          </div>
+          <div class="concept-box">
+            <h4>Matrix Operations</h4>
+            <div class="formula-box">XW = predictions (batch)
+X^T X = covariance-like matrix
+(X^T X)⁻¹ X^T y = Normal Equation (Linear Regression)</div>
+          </div>
+          <div class="concept-box">
+            <h4>Eigenvalues & Eigenvectors</h4>
+            <p>Av = λv where λ = eigenvalue, v = eigenvector</p>
+            <ul>
+              <li>Larger eigenvalue → more important direction</li>
+              <li>Used in PCA (Week 7)</li>
+              <li>Eigenvectors are orthogonal for symmetric matrices</li>
+            </ul>
+          </div>`,
+      },
+      {
+        name: "Convex Optimization",
+        tag: "med",
+        content: `
+          <div class="concept-box">
+            <h4>Convexity</h4>
+            <p>A function is convex if: f(λx + (1-λ)y) ≤ λf(x) + (1-λ)f(y)</p>
+            <ul>
+              <li>Bowl-shaped → single global minimum</li>
+              <li>MSE is convex ✅ | Log-loss is convex ✅</li>
+              <li>Non-convex → multiple local minima (Neural nets)</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Gradient Descent</h4>
+            <div class="formula-box">w = w - η · ∇L(w)
+η = learning rate
+∇L = gradient (direction of steepest ascent)</div>
+            <p>Move OPPOSITE to gradient → minimize loss</p>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 1,
+    title: "Statistical Decision Theory, Regression, Classification, Bias-Variance",
+    short: "Decision Theory",
+    color: "#ff6584",
+    topics: [
+      {
+        name: "Statistical Decision Theory",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Core Components</h4>
+            <ul>
+              <li><strong>Input X:</strong> feature vector</li>
+              <li><strong>Output Y:</strong> target label</li>
+              <li><strong>Decision Rule f:</strong> f(X) → Ŷ</li>
+              <li><strong>Loss L(Y, Ŷ):</strong> measures error</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Risk & Bayes Optimal</h4>
+            <div class="formula-box">Risk = E[L(Y, f(X))]  ← expected loss over data
+Bayes Optimal: ŷ = argmax_c P(Y=c|X)
+Bayes Error = minimum achievable error (irreducible)</div>
+            <p>🔑 ML goal: minimize empirical risk (approximation of true risk)</p>
+          </div>
+          <div class="concept-box">
+            <h4>Loss Functions</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Task</th><th>Loss</th><th>Formula</th></tr>
+              <tr><td>Regression</td><td>Squared</td><td>(y - ŷ)²</td></tr>
+              <tr><td>Classification</td><td>0-1 Loss</td><td>1 if y≠ŷ else 0</td></tr>
+              <tr><td>Logistic</td><td>Log Loss</td><td>-log P(y|x)</td></tr>
+            </table></div>
+          </div>`,
+      },
+      {
+        name: "Bias-Variance Decomposition",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>The Fundamental Equation</h4>
+            <div class="formula-box">Expected Error = Bias² + Variance + Noise
+Bias = E[ŷ] - y  (systematic error)
+Variance = E[(ŷ - E[ŷ])²]  (sensitivity to training data)
+Noise = irreducible error in data</div>
+          </div>
+          <div class="concept-box">
+            <h4>Intuition</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Model</th><th>Bias</th><th>Variance</th><th>Issue</th></tr>
+              <tr><td>Too Simple</td><td>High</td><td>Low</td><td>Underfitting</td></tr>
+              <tr><td>Too Complex</td><td>Low</td><td>High</td><td>Overfitting</td></tr>
+              <tr><td>Just Right</td><td>Medium</td><td>Medium</td><td>Optimal</td></tr>
+            </table></div>
+          </div>
+          <div class="insight-box">💡 Noise cannot be reduced — it's inherent in data. The goal is to balance Bias vs Variance, not eliminate both.</div>`,
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: "Linear Regression, Subset Selection, Shrinkage, PCR, PLS",
+    short: "Regression",
+    color: "#43e97b",
+    topics: [
+      {
+        name: "Linear & Multivariate Regression",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Model & Loss</h4>
+            <div class="formula-box">ŷ = w₀ + w₁x₁ + w₂x₂ + ... = w^T x + b
+MSE = (1/n) Σ(yᵢ - ŷᵢ)²
+RSS = Σ(yᵢ - ŷᵢ)²  ← Residual Sum of Squares</div>
+          </div>
+          <div class="concept-box">
+            <h4>Normal Equation (Closed Form)</h4>
+            <div class="formula-box">w* = (X^T X)⁻¹ X^T y
+Problem: X^T X singular when features are correlated (multicollinearity)</div>
+            <p>✅ No iterations needed | ❌ O(d³) — slow for many features</p>
+          </div>
+          <div class="concept-box">
+            <h4>Why Squared Error?</h4>
+            <ul>
+              <li>Makes objective convex → guaranteed minimum</li>
+              <li>Penalizes large errors more than small errors</li>
+              <li>Mathematically convenient (differentiable everywhere)</li>
+              <li>MLE under Gaussian noise assumption</li>
+            </ul>
+          </div>`,
+      },
+      {
+        name: "Ridge & Lasso (Shrinkage)",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Ridge Regression (L2)</h4>
+            <div class="formula-box">Loss = MSE + λ Σwᵢ²
+Solution: w* = (X^T X + λI)⁻¹ X^T y
+Effect: shrinks ALL weights toward 0, never exactly 0</div>
+          </div>
+          <div class="concept-box">
+            <h4>Lasso Regression (L1)</h4>
+            <div class="formula-box">Loss = MSE + λ Σ|wᵢ|
+Effect: forces SOME weights to exactly 0 → feature selection</div>
+          </div>
+          <div class="table-wrap"><table>
+            <tr><th>Property</th><th>Ridge (L2)</th><th>Lasso (L1)</th></tr>
+            <tr><td>Penalty</td><td>Σwᵢ²</td><td>Σ|wᵢ|</td></tr>
+            <tr><td>Sparse Solution</td><td>❌ No</td><td>✅ Yes</td></tr>
+            <tr><td>Feature Selection</td><td>❌ No</td><td>✅ Yes</td></tr>
+            <tr><td>Solution Stability</td><td>✅ Stable</td><td>Less stable</td></tr>
+            <tr><td>Correlated Features</td><td>✅ Handles well</td><td>Picks one, ignores others</td></tr>
+          </table></div>
+          <div class="insight-box">🎯 λ (lambda) = regularization strength. Higher λ → more shrinkage → simpler model → higher bias, lower variance</div>`,
+      },
+      {
+        name: "Subset Selection, PCR, PLS",
+        tag: "med",
+        content: `
+          <div class="concept-box">
+            <h4>Subset Selection</h4>
+            <ul>
+              <li><strong>Forward Selection:</strong> Start empty, add best feature each step</li>
+              <li><strong>Backward Elimination:</strong> Start full, remove worst feature each step</li>
+              <li><strong>Best Subset:</strong> Try all 2^p combinations — computationally expensive</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>PCR vs PLS</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Property</th><th>PCR</th><th>PLS</th></tr>
+              <tr><td>Uses output Y?</td><td>❌ No (Unsupervised)</td><td>✅ Yes (Supervised)</td></tr>
+              <tr><td>Basis</td><td>PCA components</td><td>Components maximize X-Y covariance</td></tr>
+              <tr><td>Goal</td><td>Max variance in X</td><td>Max covariance(X,Y)</td></tr>
+            </table></div>
+            <div class="insight-box">💡 PLS is better when Y is informative. PCR may discard X-variance that's relevant to Y.</div>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 3,
+    title: "Linear Classification, Logistic Regression, LDA",
+    short: "Classification",
+    color: "#f7971e",
+    topics: [
+      {
+        name: "Logistic Regression",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Model</h4>
+            <div class="formula-box">z = w^T x + b
+P(Y=1|X) = σ(z) = 1/(1 + e^(-z))   ← Sigmoid
+Log-odds = ln(P(Y=1)/P(Y=0)) = z   ← Linear in features!</div>
+          </div>
+          <div class="concept-box">
+            <h4>Log Loss (Cross Entropy)</h4>
+            <div class="formula-box">L = -[y·log(p) + (1-y)·log(1-p)]
+Total Loss = -(1/n) Σ [yᵢ·log(pᵢ) + (1-yᵢ)·log(1-pᵢ)]</div>
+            <p>Why not MSE? → MSE + sigmoid = non-convex. Log-loss = convex ✅</p>
+          </div>
+          <div class="concept-box">
+            <h4>Decision Boundary</h4>
+            <p>Predict class 1 if σ(z) > 0.5, which means z > 0, i.e., w^T x + b > 0</p>
+            <p>Decision boundary is a <strong>hyperplane</strong> in feature space</p>
+          </div>`,
+      },
+      {
+        name: "Linear Discriminant Analysis (LDA)",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Generative Model Approach</h4>
+            <div class="formula-box">LDA models P(X|Y=k) ~ Gaussian(μₖ, Σ)
+Same covariance Σ for all classes (key assumption!)
+Uses Bayes: P(Y=k|X) ∝ P(X|Y=k)·P(Y=k)</div>
+          </div>
+          <div class="concept-box">
+            <h4>LDA Decision Rule</h4>
+            <div class="formula-box">δₖ(x) = x^T Σ⁻¹ μₖ - ½μₖ^T Σ⁻¹ μₖ + log πₖ
+Assign to class k = argmax δₖ(x)</div>
+            <p>This is still LINEAR! (hence Linear DA)</p>
+          </div>
+          <div class="concept-box">
+            <h4>QDA: Quadratic Discriminant Analysis</h4>
+            <p>Like LDA but allows different covariance per class → quadratic boundary</p>
+            <div class="table-wrap"><table>
+              <tr><th></th><th>LDA</th><th>QDA</th></tr>
+              <tr><td>Covariance</td><td>Shared Σ</td><td>Per-class Σₖ</td></tr>
+              <tr><td>Boundary</td><td>Linear</td><td>Quadratic</td></tr>
+              <tr><td>Parameters</td><td>Fewer</td><td>More</td></tr>
+              <tr><td>Data needed</td><td>Less</td><td>More</td></tr>
+            </table></div>
+          </div>
+          <div class="concept-box">
+            <h4>Logistic vs LDA</h4>
+            <div class="table-wrap"><table>
+              <tr><th></th><th>Logistic</th><th>LDA</th></tr>
+              <tr><td>Type</td><td>Discriminative</td><td>Generative</td></tr>
+              <tr><td>Models</td><td>P(Y|X)</td><td>P(X|Y) then Bayes</td></tr>
+              <tr><td>Assumption</td><td>None on X</td><td>Gaussian X</td></tr>
+              <tr><td>Works best</td><td>Large data</td><td>Small data</td></tr>
+            </table></div>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 4,
+    title: "Perceptron, Support Vector Machines",
+    short: "SVM",
+    color: "#a18cd1",
+    topics: [
+      {
+        name: "Perceptron",
+        tag: "med",
+        content: `
+          <div class="concept-box">
+            <h4>Algorithm</h4>
+            <div class="formula-box">Output: ŷ = sign(w^T x + b)
+Update (only when wrong): w ← w + η·yᵢ·xᵢ
+Converges if: data is linearly separable</div>
+          </div>
+          <div class="concept-box">
+            <h4>Key Properties</h4>
+            <ul>
+              <li>Mistake-driven: updates only on errors</li>
+              <li>Online learning (one sample at a time)</li>
+              <li>Perceptron Convergence Theorem: if linearly separable, it will converge</li>
+              <li>If NOT linearly separable → never converges</li>
+            </ul>
+          </div>`,
+      },
+      {
+        name: "SVM — Support Vector Machines",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Core Idea: Maximum Margin</h4>
+            <div class="formula-box">Decision: f(x) = w^T x + b
+Margin = 2 / ||w||
+Goal: maximize margin = minimize ||w||²/2
+Subject to: yᵢ(w^T xᵢ + b) ≥ 1  for all i</div>
+          </div>
+          <div class="concept-box">
+            <h4>Support Vectors</h4>
+            <ul>
+              <li>Points satisfying yᵢ(w^T xᵢ + b) = 1 exactly</li>
+              <li>ONLY these points define the boundary</li>
+              <li>Removing other points does NOT change the model</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Soft Margin SVM (C parameter)</h4>
+            <div class="formula-box">Loss = (1/2)||w||² + C·Σξᵢ  (ξᵢ = slack variables)
+High C → small margin, fewer errors → overfitting risk
+Low C → large margin, more errors allowed → underfitting risk</div>
+          </div>
+          <div class="concept-box">
+            <h4>Kernel Trick</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Kernel</th><th>Formula</th><th>Use Case</th></tr>
+              <tr><td>Linear</td><td>K(x,z) = x^T z</td><td>Linearly separable</td></tr>
+              <tr><td>Polynomial</td><td>K(x,z) = (x^T z + c)^d</td><td>Polynomial boundary</td></tr>
+              <tr><td>RBF/Gaussian</td><td>K(x,z) = exp(-γ||x-z||²)</td><td>Non-linear (most used)</td></tr>
+            </table></div>
+            <div class="insight-box">💡 Kernel trick: compute similarity in high-dim space WITHOUT computing the transformation. K(x,z) = φ(x)·φ(z) but we never compute φ!</div>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 5,
+    title: "Neural Networks, MLE, MAP, Bayesian Estimation",
+    short: "Neural Nets + Estimation",
+    color: "#f093fb",
+    topics: [
+      {
+        name: "MLE, MAP, Bayesian Estimation ⚠️ MISSING",
+        tag: "high",
+        content: `
+          <div class="warning-box">⚠️ This was COMPLETELY MISSED in previous sessions — HIGH EXAM WEIGHT!</div>
+          <div class="concept-box">
+            <h4>Maximum Likelihood Estimation (MLE)</h4>
+            <div class="formula-box">θ_MLE = argmax_θ P(Data | θ)
+           = argmax_θ Σ log P(xᵢ | θ)  ← log-likelihood
+Linear regression with MLE → minimizes MSE (under Gaussian noise)
+Logistic regression with MLE → minimizes log-loss</div>
+            <p>🎯 MLE treats θ as unknown constant. No prior belief.</p>
+          </div>
+          <div class="concept-box">
+            <h4>Maximum A Posteriori (MAP)</h4>
+            <div class="formula-box">θ_MAP = argmax_θ P(θ | Data)
+          = argmax_θ [P(Data|θ) · P(θ)]   ← likelihood × prior
+          = argmax_θ [log P(Data|θ) + log P(θ)]</div>
+            <p>🎯 MAP = MLE + prior belief about θ</p>
+            <p>With Gaussian prior on θ → MAP = Ridge Regression! (L2 regularization)</p>
+            <p>With Laplace prior on θ → MAP = Lasso! (L1 regularization)</p>
+          </div>
+          <div class="concept-box">
+            <h4>Bayesian Estimation</h4>
+            <div class="formula-box">Full posterior: P(θ|Data) = P(Data|θ)·P(θ) / P(Data)
+Bayesian prediction: P(y|x,Data) = ∫ P(y|x,θ)P(θ|Data)dθ</div>
+            <p>MAP gives point estimate. Bayesian gives full distribution.</p>
+          </div>
+          <div class="table-wrap"><table>
+            <tr><th>Method</th><th>Prior?</th><th>Output</th><th>Equivalent to</th></tr>
+            <tr><td>MLE</td><td>No</td><td>Point estimate</td><td>Unregularized</td></tr>
+            <tr><td>MAP</td><td>Yes (fixed)</td><td>Point estimate</td><td>Regularized</td></tr>
+            <tr><td>Bayesian</td><td>Yes (full)</td><td>Distribution</td><td>Full uncertainty</td></tr>
+          </table></div>`,
+      },
+      {
+        name: "Neural Networks — Architecture & Backprop",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Forward Pass</h4>
+            <div class="formula-box">Layer l: z^(l) = W^(l) · a^(l-1) + b^(l)
+           a^(l) = σ(z^(l))
+Output: ŷ = a^(L)</div>
+          </div>
+          <div class="concept-box">
+            <h4>Activation Functions</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Function</th><th>Formula</th><th>Range</th><th>Issue</th></tr>
+              <tr><td>Sigmoid</td><td>1/(1+e^(-x))</td><td>(0,1)</td><td>Vanishing gradient</td></tr>
+              <tr><td>Tanh</td><td>(eˣ-e⁻ˣ)/(eˣ+e⁻ˣ)</td><td>(-1,1)</td><td>Vanishing gradient</td></tr>
+              <tr><td>ReLU</td><td>max(0,x)</td><td>[0,∞)</td><td>Dying ReLU</td></tr>
+              <tr><td>Leaky ReLU</td><td>max(αx,x)</td><td>(-∞,∞)</td><td>α hyperparameter</td></tr>
+            </table></div>
+          </div>
+          <div class="concept-box">
+            <h4>Backpropagation</h4>
+            <div class="formula-box">δ^(L) = ∂L/∂z^(L)  ← output layer error
+δ^(l) = (W^(l+1))^T δ^(l+1) ⊙ σ'(z^(l))  ← backprop chain rule
+∂L/∂W^(l) = δ^(l) · (a^(l-1))^T  ← gradient w.r.t weights
+W^(l) ← W^(l) - η · ∂L/∂W^(l)   ← update</div>
+          </div>
+          <div class="concept-box">
+            <h4>Vanishing Gradient Problem</h4>
+            <p>In deep networks, gradients get multiplied through many layers. With sigmoid/tanh, derivatives &lt;1 → product → near zero → early layers don't learn.</p>
+            <p>Solution: Use ReLU, batch normalization, residual connections</p>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 6,
+    title: "Decision Trees, Pruning, Stopping Criterion",
+    short: "Decision Trees",
+    color: "#4facfe",
+    topics: [
+      {
+        name: "Decision Trees — Core",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>How a Decision Tree Works</h4>
+            <ul>
+              <li>Recursively split data based on feature thresholds</li>
+              <li>Each internal node = a question (feature split)</li>
+              <li>Each leaf = prediction (class or value)</li>
+              <li>Goal: maximize purity at each split</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Splitting Criteria</h4>
+            <div class="formula-box">GINI Impurity = 1 - Σ pₖ²   (pₖ = fraction of class k)
+Entropy = -Σ pₖ·log₂(pₖ)
+Information Gain = Entropy(parent) - Weighted Entropy(children)
+For Regression: Variance reduction</div>
+          </div>
+          <div class="concept-box">
+            <h4>Gini vs Entropy</h4>
+            <div class="table-wrap"><table>
+              <tr><th></th><th>Gini</th><th>Entropy</th></tr>
+              <tr><td>Range</td><td>[0, 0.5]</td><td>[0, 1]</td></tr>
+              <tr><td>Computation</td><td>Faster</td><td>Slower (log)</td></tr>
+              <tr><td>Used in</td><td>CART (sklearn)</td><td>ID3, C4.5</td></tr>
+            </table></div>
+          </div>`,
+      },
+      {
+        name: "Pruning & Stopping Criterion",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Overfitting in Trees</h4>
+            <p>Fully grown trees memorize training data → overfit. Solution: pruning.</p>
+          </div>
+          <div class="concept-box">
+            <h4>Stopping Criteria (Pre-Pruning)</h4>
+            <ul>
+              <li>Max depth reached</li>
+              <li>Min samples per node (min_samples_split)</li>
+              <li>Information gain below threshold</li>
+              <li>Node is pure (all same class)</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Post-Pruning</h4>
+            <div class="formula-box">Cost Complexity: Rα(T) = R(T) + α·|T|
+|T| = number of leaf nodes
+α = complexity parameter (higher α → simpler tree)
+Choose α via cross-validation</div>
+            <p>Prune subtrees that don't improve validation performance</p>
+          </div>
+          <div class="concept-box">
+            <h4>Instability of Decision Trees</h4>
+            <ul>
+              <li>Small change in data → very different tree structure</li>
+              <li>High variance model</li>
+              <li>Solution: Random Forests (Week 8) = ensemble of trees</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Categorical & Missing Values</h4>
+            <ul>
+              <li><strong>Categorical:</strong> split on each category or group</li>
+              <li><strong>Missing:</strong> surrogate splits, or imputation</li>
+              <li><strong>Multiway splits:</strong> one branch per category value</li>
+            </ul>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 7,
+    title: "Bootstrapping, Cross-Validation, ROC, MDL, Ensemble Methods",
+    short: "Evaluation & Ensembles",
+    color: "#f7971e",
+    topics: [
+      {
+        name: "Bootstrapping & Cross-Validation",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Bootstrapping</h4>
+            <div class="formula-box">Sample n points WITH replacement from n training points
+Repeat B times → B bootstrap datasets
+Out-of-bag (OOB) samples ≈ 36.8% not selected per bootstrap
+OOB error = validation error on unselected samples</div>
+            <p>Key insight: ~63.2% of data gets selected per bootstrap (probability calculation)</p>
+          </div>
+          <div class="concept-box">
+            <h4>K-Fold Cross Validation</h4>
+            <ul>
+              <li>Split data into K folds</li>
+              <li>Train on K-1, validate on 1 — rotate K times</li>
+              <li>Final score = average over K runs</li>
+              <li>LOOCV: K = n (leave one out) — expensive but unbiased</li>
+            </ul>
+            <div class="formula-box">CV error = (1/K) Σ Error_fold_k</div>
+          </div>`,
+      },
+      {
+        name: "ROC Curve & MDL",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>ROC Curve</h4>
+            <div class="formula-box">TPR (Sensitivity/Recall) = TP/(TP+FN)  ← y-axis
+FPR (1-Specificity) = FP/(FP+TN)    ← x-axis
+AUC = Area Under ROC Curve
+AUC = 0.5 → random classifier
+AUC = 1.0 → perfect classifier</div>
+            <p>ROC curve shows performance across ALL thresholds, not just 0.5</p>
+          </div>
+          <div class="concept-box">
+            <h4>MDL — Minimum Description Length</h4>
+            <div class="formula-box">MDL principle: best model = shortest description of data + model
+L(model) + L(data|model) → minimize total bits
+Similar to: Occam's Razor — prefer simpler models</div>
+            <p>Regularization has MDL interpretation: penalty = model complexity</p>
+            <p>MDL prevents overfitting by penalizing complex models</p>
+          </div>`,
+      },
+      {
+        name: "Ensemble: Bagging, Stacking, Boosting",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Committee Machines</h4>
+            <ul>
+              <li><strong>Averaging:</strong> equal weight to all models</li>
+              <li><strong>Weighted averaging:</strong> better models get more weight</li>
+              <li><strong>Stacking:</strong> meta-learner trained on predictions of base models</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Bagging</h4>
+            <div class="formula-box">Train M models on M bootstrap samples
+Aggregate: ŷ = (1/M) Σ ŷₘ  [regression]  or majority vote [classification]
+Error(ensemble) ≤ Average Error(individual model)  [key result]</div>
+          </div>
+          <div class="concept-box">
+            <h4>Boosting (AdaBoost)</h4>
+            <div class="formula-box">Initialize: wᵢ = 1/n
+For m = 1 to M:
+  1. Train hₘ on weighted data
+  2. εₘ = Σ wᵢ·1[hₘ(xᵢ)≠yᵢ]  (weighted error)
+  3. αₘ = (1/2)·ln((1-εₘ)/εₘ)  (model weight)
+  4. Update: wᵢ ← wᵢ·exp(-αₘ·yᵢ·hₘ(xᵢ))
+Final: H(x) = sign(Σ αₘ·hₘ(x))</div>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 8,
+    title: "Gradient Boosting, Random Forests, Naive Bayes, Bayesian Networks",
+    short: "Advanced Classifiers",
+    color: "#43e97b",
+    topics: [
+      {
+        name: "Gradient Boosting & Random Forests",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Gradient Boosting</h4>
+            <div class="formula-box">F₀(x) = initial prediction (mean)
+For m = 1 to M:
+  rᵢₘ = -∂L(yᵢ, F_{m-1}(xᵢ))/∂F_{m-1}(xᵢ)  ← pseudo-residuals
+  Fit tree hₘ to residuals rᵢₘ
+  Fₘ(x) = F_{m-1}(x) + η·hₘ(x)
+η = learning rate (shrinkage)</div>
+            <p>Each tree fits the GRADIENT of loss → hence gradient boosting</p>
+          </div>
+          <div class="concept-box">
+            <h4>Random Forests</h4>
+            <div class="formula-box">Extra randomness beyond bagging:
+- Bootstrap sample (rows)
+- Random feature subset at each split (√p features for classification, p/3 for regression)
+Final prediction: majority vote / average</div>
+            <p>Feature randomness → decorrelated trees → better variance reduction</p>
+            <p>OOB error is a free validation estimate (no cross-validation needed)</p>
+          </div>
+          <div class="table-wrap"><table>
+            <tr><th></th><th>Random Forest</th><th>Gradient Boosting</th></tr>
+            <tr><td>Base learner</td><td>Deep trees</td><td>Shallow trees (stumps)</td></tr>
+            <tr><td>Training</td><td>Parallel</td><td>Sequential</td></tr>
+            <tr><td>Reduces</td><td>Variance</td><td>Bias</td></tr>
+            <tr><td>Speed</td><td>Faster</td><td>Slower</td></tr>
+            <tr><td>Overfitting</td><td>Less prone</td><td>Can overfit</td></tr>
+          </table></div>`,
+      },
+      {
+        name: "Naive Bayes & Bayesian Networks",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Naive Bayes Classifier</h4>
+            <div class="formula-box">P(Y|X) ∝ P(Y) · Π P(Xⱼ|Y)   ← naive assumption!
+Naive = features are CONDITIONALLY INDEPENDENT given Y
+ŷ = argmax_k P(Y=k) · Π P(Xⱼ|Y=k)</div>
+            <p>Despite naive assumption, works well for text classification (spam)</p>
+          </div>
+          <div class="concept-box">
+            <h4>Variants</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Variant</th><th>P(Xⱼ|Y) Model</th><th>Use case</th></tr>
+              <tr><td>Gaussian NB</td><td>Gaussian distribution</td><td>Continuous features</td></tr>
+              <tr><td>Multinomial NB</td><td>Multinomial</td><td>Word counts</td></tr>
+              <tr><td>Bernoulli NB</td><td>Bernoulli (0/1)</td><td>Binary features</td></tr>
+            </table></div>
+          </div>
+          <div class="concept-box">
+            <h4>Bayesian Networks</h4>
+            <ul>
+              <li>Directed Acyclic Graph (DAG) representing joint probability</li>
+              <li>Each node = variable; edges = conditional dependencies</li>
+              <li>Joint: P(X₁,...,Xₙ) = Π P(Xᵢ | Parents(Xᵢ))</li>
+              <li>d-separation determines conditional independence</li>
+            </ul>
+            <div class="insight-box">💡 Naive Bayes is a special case of Bayesian Network where class Y is parent of all features and features are independent given Y</div>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 9,
+    title: "Undirected Graphical Models, HMM, Variable Elimination, Belief Propagation",
+    short: "Graphical Models",
+    color: "#f093fb",
+    topics: [
+      {
+        name: "Undirected Graphical Models (MRF)",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Markov Random Fields (MRF)</h4>
+            <div class="formula-box">P(X₁,...,Xₙ) = (1/Z) · Π ψ_C(X_C)
+ψ_C = clique potential (non-negative function)
+Z = partition function (normalization constant)
+Z = Σ Π ψ_C(X_C)   ← sum over all configurations</div>
+            <p>No direction → symmetric dependencies</p>
+            <p>Markov property: Xᵢ ⊥ others | neighbors(Xᵢ)</p>
+          </div>
+          <div class="concept-box">
+            <h4>Directed vs Undirected</h4>
+            <div class="table-wrap"><table>
+              <tr><th></th><th>Directed (BN)</th><th>Undirected (MRF)</th></tr>
+              <tr><td>Structure</td><td>DAG</td><td>Undirected graph</td></tr>
+              <tr><td>Parametrize</td><td>CPDs</td><td>Clique potentials</td></tr>
+              <tr><td>Normalization</td><td>Automatic</td><td>Needs Z</td></tr>
+              <tr><td>Use case</td><td>Causal</td><td>Spatial, image models</td></tr>
+            </table></div>
+          </div>`,
+      },
+      {
+        name: "HMM — Hidden Markov Model",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Structure</h4>
+            <div class="formula-box">Hidden states: Z₁, Z₂, ..., Zₜ  (Markov chain)
+Observations: X₁, X₂, ..., Xₜ
+Transition: P(Zₜ|Zₜ₋₁) = A
+Emission: P(Xₜ|Zₜ) = B
+Initial: P(Z₁) = π</div>
+          </div>
+          <div class="concept-box">
+            <h4>Three Core Problems</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Problem</th><th>Question</th><th>Algorithm</th></tr>
+              <tr><td>Evaluation</td><td>P(observations|model)?</td><td>Forward algorithm</td></tr>
+              <tr><td>Decoding</td><td>Best hidden sequence?</td><td>Viterbi algorithm</td></tr>
+              <tr><td>Learning</td><td>Best A, B, π?</td><td>Baum-Welch (EM)</td></tr>
+            </table></div>
+          </div>
+          <div class="insight-box">💡 HMM assumes: (1) current state depends only on previous state (Markov), (2) observation depends only on current state</div>`,
+      },
+      {
+        name: "Variable Elimination & Belief Propagation",
+        tag: "med",
+        content: `
+          <div class="concept-box">
+            <h4>Variable Elimination</h4>
+            <p>Exact inference by marginalizing variables one by one:</p>
+            <div class="formula-box">P(X) = Σ_Y P(X,Y) = Σ_Y Π factors
+Key: eliminate (sum out) one variable at a time
+Complexity depends on elimination ORDER → NP-hard in general</div>
+          </div>
+          <div class="concept-box">
+            <h4>Belief Propagation</h4>
+            <div class="formula-box">Message from node i to j: μᵢ→ⱼ(xⱼ) = Σ_xᵢ ψ(xᵢ,xⱼ) · Π_{k∈N(i)\j} μₖ→ᵢ(xᵢ)
+Belief: bᵢ(xᵢ) ∝ φᵢ(xᵢ) · Π_{j∈N(i)} μⱼ→ᵢ(xᵢ)</div>
+            <ul>
+              <li><strong>Exact</strong> on trees (sum-product algorithm)</li>
+              <li><strong>Loopy BP:</strong> approximate, runs on graphs with cycles</li>
+              <li>Used in error-correcting codes, image processing</li>
+            </ul>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 10,
+    title: "Partitional Clustering, Hierarchical Clustering, BIRCH, CURE, Density-based",
+    short: "Clustering",
+    color: "#4facfe",
+    topics: [
+      {
+        name: "K-Means & K-Medoids",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>K-Means Algorithm</h4>
+            <div class="formula-box">Objective: minimize Σₖ Σ_{x∈Cₖ} ||x - μₖ||²
+Steps: 1) Init centroids  2) Assign  3) Update  4) Repeat
+Convergence: guaranteed (objective always decreases)
+NOT guaranteed global optimum → sensitive to initialization</div>
+          </div>
+          <div class="concept-box">
+            <h4>K-Means++ Initialization</h4>
+            <p>Choose first centroid randomly, then each subsequent centroid with probability proportional to squared distance from nearest centroid → better initial positions → faster convergence</p>
+          </div>
+          <div class="concept-box">
+            <h4>K-Medoids (PAM)</h4>
+            <div class="table-wrap"><table>
+              <tr><th></th><th>K-Means</th><th>K-Medoids</th></tr>
+              <tr><td>Center</td><td>Mean (virtual point)</td><td>Actual data point</td></tr>
+              <tr><td>Outlier robust</td><td>❌ No</td><td>✅ Yes</td></tr>
+              <tr><td>Distance</td><td>Euclidean</td><td>Any metric</td></tr>
+            </table></div>
+          </div>`,
+      },
+      {
+        name: "Hierarchical, BIRCH, CURE, DBSCAN",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Hierarchical Clustering</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Linkage</th><th>Distance</th><th>Effect</th></tr>
+              <tr><td>Single</td><td>Min distance</td><td>Chaining</td></tr>
+              <tr><td>Complete</td><td>Max distance</td><td>Compact clusters</td></tr>
+              <tr><td>Average</td><td>Mean distance</td><td>Balanced</td></tr>
+              <tr><td>Ward</td><td>Min variance increase</td><td>Spherical, similar size</td></tr>
+            </table></div>
+          </div>
+          <div class="concept-box">
+            <h4>BIRCH (Balanced Iterative Reducing and Clustering using Hierarchies)</h4>
+            <p>Uses CF-tree (Clustering Feature tree) to summarize data in passes</p>
+            <div class="formula-box">CF = (n, LS, SS)  where:
+n = number of points
+LS = linear sum of points
+SS = square sum of points</div>
+            <p>✅ Handles large data, single pass | ❌ Assumes spherical clusters</p>
+          </div>
+          <div class="concept-box">
+            <h4>CURE (Clustering Using REpresentatives)</h4>
+            <ul>
+              <li>Represent each cluster by multiple (scattered) points</li>
+              <li>Shrink representative points toward centroid by factor α</li>
+              <li>✅ Handles non-spherical shapes, outlier resistant</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>DBSCAN (Density-Based)</h4>
+            <div class="formula-box">Parameters: ε (radius), minPts (min neighbors)
+Core point: has ≥ minPts in ε-neighborhood
+Border point: in ε-neighborhood of core point
+Noise point: neither core nor border</div>
+            <p>✅ Arbitrary shapes, detects outliers | ❌ Struggles with varying density</p>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 11,
+    title: "Gaussian Mixture Models, Expectation Maximization",
+    short: "GMM & EM",
+    color: "#a18cd1",
+    topics: [
+      {
+        name: "Gaussian Mixture Models",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>Model</h4>
+            <div class="formula-box">P(x) = Σₖ πₖ · N(x; μₖ, Σₖ)
+πₖ = mixing coefficients, Σπₖ = 1
+N(x; μ, Σ) = Gaussian component
+Parameters: {πₖ, μₖ, Σₖ} for k = 1 to K</div>
+            <p>Soft clustering: each point has probability of belonging to each cluster</p>
+            <p>K-Means is a hard, special case of GMM (spherical, equal covariance)</p>
+          </div>
+          <div class="concept-box">
+            <h4>Why Not MLE Directly?</h4>
+            <p>Log-likelihood has sum inside log → no closed form solution. EM solves this!</p>
+            <div class="formula-box">log P(X|θ) = Σᵢ log [Σₖ πₖ N(xᵢ|μₖ,Σₖ)]
+                 ↑ log of sum = no closed form</div>
+          </div>`,
+      },
+      {
+        name: "Expectation Maximization (EM)",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>EM Algorithm</h4>
+            <div class="formula-box">Initialize: θ⁰ = {π,μ,Σ}
+E-Step (Expectation):
+  rᵢₖ = P(Zᵢ=k|xᵢ,θ) = πₖN(xᵢ|μₖ,Σₖ) / Σⱼπⱼ N(xᵢ|μⱼ,Σⱼ)
+  rᵢₖ = "responsibility" of cluster k for point xᵢ
+
+M-Step (Maximization):
+  Nₖ = Σᵢ rᵢₖ
+  μₖ = (1/Nₖ) Σᵢ rᵢₖ xᵢ
+  Σₖ = (1/Nₖ) Σᵢ rᵢₖ (xᵢ-μₖ)(xᵢ-μₖ)^T
+  πₖ = Nₖ/N
+Repeat until convergence</div>
+          </div>
+          <div class="concept-box">
+            <h4>EM Properties</h4>
+            <ul>
+              <li>Monotonically increases log-likelihood at each step</li>
+              <li>Converges to LOCAL maximum (not guaranteed global)</li>
+              <li>Sensitive to initialization</li>
+              <li>Works for any model with latent (hidden) variables</li>
+              <li>K-Means is a special case of EM for GMM</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>EM vs K-Means</h4>
+            <div class="table-wrap"><table>
+              <tr><th></th><th>K-Means</th><th>EM for GMM</th></tr>
+              <tr><td>Assignment</td><td>Hard (one cluster)</td><td>Soft (probabilities)</td></tr>
+              <tr><td>Covariance</td><td>Spherical, equal</td><td>Any shape</td></tr>
+              <tr><td>Objective</td><td>Minimize distance</td><td>Maximize likelihood</td></tr>
+            </table></div>
+          </div>`,
+      },
+    ],
+  },
+  {
+    id: 12,
+    title: "Learning Theory, Reinforcement Learning (Optional)",
+    short: "Learning Theory",
+    color: "#ff6584",
+    topics: [
+      {
+        name: "Learning Theory",
+        tag: "high",
+        content: `
+          <div class="concept-box">
+            <h4>PAC Learning (Probably Approximately Correct)</h4>
+            <div class="formula-box">Guarantee: with probability ≥ 1-δ, error ≤ ε
+Sample complexity: n ≥ (1/ε)[ln|H| + ln(1/δ)]
+|H| = hypothesis class size</div>
+            <p>Tells us: how many samples needed to learn a concept within error ε, with confidence 1-δ</p>
+          </div>
+          <div class="concept-box">
+            <h4>VC Dimension</h4>
+            <div class="formula-box">VC-dim(H) = size of largest set H can shatter
+For linear classifiers in d dimensions: VC-dim = d+1
+Sample complexity ∝ VC-dim / ε</div>
+            <ul>
+              <li>Higher VC-dim → more complex model → needs more data</li>
+              <li>Generalization bound: Error ≤ Train Error + O(√(VC-dim/n))</li>
+            </ul>
+          </div>
+          <div class="concept-box">
+            <h4>Reinforcement Learning (Intro)</h4>
+            <div class="table-wrap"><table>
+              <tr><th>Component</th><th>Description</th></tr>
+              <tr><td>Agent</td><td>Learner/decision maker</td></tr>
+              <tr><td>Environment</td><td>World agent interacts with</td></tr>
+              <tr><td>State (s)</td><td>Current situation</td></tr>
+              <tr><td>Action (a)</td><td>Agent's choice</td></tr>
+              <tr><td>Reward (r)</td><td>Feedback signal</td></tr>
+              <tr><td>Policy π</td><td>Mapping state → action</td></tr>
+            </table></div>
+          </div>
+          <div class="concept-box">
+            <h4>TD Learning & Q-Learning</h4>
+            <div class="formula-box">TD(0): V(s) ← V(s) + α[r + γV(s') - V(s)]
+Q-Learning: Q(s,a) ← Q(s,a) + α[r + γ·max_a' Q(s',a') - Q(s,a)]
+γ = discount factor (0-1)
+α = learning rate</div>
+          </div>`,
+      },
+    ],
+  },
+];
+
+// ============================================================
+// MCQ DATA (100 questions)
+// ============================================================
+const MCQS = [
+  // Week 0
+  { week: 0, q: "Which of the following gives exact probability for a discrete random variable?", opts: ["PDF", "PMF", "CDF", "MGF"], ans: 1, exp: "PMF (Probability Mass Function) gives exact P(X=x) for discrete RVs. PDF gives density for continuous RVs — the value itself is not a probability." },
+  { week: 0, q: "If P(A∩B) = 0.3 and P(B) = 0.6, what is P(A|B)?", opts: ["0.18", "0.5", "0.2", "0.9"], ans: 1, exp: "P(A|B) = P(A∩B)/P(B) = 0.3/0.6 = 0.5" },
+  { week: 0, q: "Var(X) = E[X²] - (E[X])². What does this formula compute?", opts: ["Mean", "Spread around mean", "Probability density", "Covariance"], ans: 1, exp: "Variance measures the spread/dispersion of a distribution around its mean. This is the computational formula equivalent to E[(X-μ)²]." },
+  { week: 0, q: "In Bayes theorem P(A|B) = P(B|A)P(A)/P(B), the term P(A) is called:", opts: ["Likelihood", "Posterior", "Prior", "Evidence"], ans: 2, exp: "P(A) = Prior (belief before seeing data). P(B|A) = Likelihood. P(A|B) = Posterior. P(B) = Evidence/marginal." },
+  { week: 0, q: "The dot product w·x = w₁x₁ + ... + wₙxₙ in ML represents:", opts: ["Distance between points", "Weighted sum / linear combination", "Probability of class", "Variance of features"], ans: 1, exp: "Dot product is a weighted sum — this is the CORE operation in linear regression, logistic regression, SVM, and neural networks." },
+  { week: 0, q: "A convex function guarantees:", opts: ["Local minimum only", "Multiple minima", "A unique global minimum", "No minimum"], ans: 2, exp: "Convex functions are bowl-shaped with a single global minimum. This is why convex loss functions (MSE, log-loss) are preferred — gradient descent finds the optimal solution." },
+  { week: 0, q: "In gradient descent, weights are updated as w = w - η·∇L. The symbol η represents:", opts: ["Loss value", "Gradient", "Learning rate", "Regularization"], ans: 2, exp: "η (eta) = learning rate. It controls step size. Too large → unstable, overshoots. Too small → very slow convergence." },
+  { week: 0, q: "Eigenvectors of a matrix are used in ML primarily for:", opts: ["Distance computation", "Finding principal directions (PCA)", "Computing loss", "Gradient updates"], ans: 1, exp: "Eigenvectors represent principal directions of variance in data. Eigenvalues tell you the magnitude of variance in each direction. Core of PCA." },
+
+  // Week 1
+  { week: 1, q: "The Bayes optimal classifier assigns each point to the class that:", opts: ["Has minimum distance", "Maximizes P(Y|X)", "Has maximum prior", "Minimizes variance"], ans: 1, exp: "Bayes classifier: ŷ = argmax P(Y=k|X). It maximizes the posterior probability. This is theoretically optimal — no classifier can do better in expectation." },
+  { week: 1, q: "Bayes error is best described as:", opts: ["Error of Bayes classifier", "Minimum irreducible error due to noise", "Error from wrong features", "Regularization error"], ans: 1, exp: "Bayes error is the minimum possible error any classifier can achieve. It exists because of irreducible noise/overlap in the data distribution." },
+  { week: 1, q: "Total expected error = Bias² + Variance + ___:", opts: ["Regularization", "Noise", "Loss", "Gradient"], ans: 1, exp: "Error = Bias² + Variance + Noise. Noise is irreducible. Bias and Variance can be traded off against each other." },
+  { week: 1, q: "A model that memorizes training data but fails on test data suffers from:", opts: ["High bias, low variance", "Low bias, high variance (overfitting)", "High bias, high variance", "Low bias, low variance"], ans: 1, exp: "Overfitting = memorizing training data = low bias (fits training perfectly) + high variance (sensitive to training set changes)." },
+  { week: 1, q: "Which loss function is appropriate for multi-class classification?", opts: ["MSE", "Hinge loss", "Cross-entropy loss", "Absolute error"], ans: 2, exp: "Cross-entropy (log-loss) is standard for classification. MSE works for regression. Hinge loss is for SVM." },
+  { week: 1, q: "Empirical risk minimization means:", opts: ["Minimizing test error", "Minimizing training error as proxy for true risk", "Maximizing accuracy on validation", "Minimizing model complexity"], ans: 1, exp: "ERM minimizes average loss on training data as an approximation of true expected risk (which involves unknown distribution)." },
+
+  // Week 2
+  { week: 2, q: "Why is MSE preferred over MAE in linear regression?", opts: ["MAE is harder to compute", "MSE makes objective convex and differentiable everywhere", "MSE penalizes less", "MAE doesn't work for regression"], ans: 1, exp: "MSE = convex + differentiable everywhere → clean gradient descent. MAE is not differentiable at 0. MSE also penalizes large errors more." },
+  { week: 2, q: "The normal equation solution w* = (X^T X)⁻¹ X^T y fails when:", opts: ["Features are normalized", "X^T X is singular (features are correlated)", "Learning rate is small", "Data has outliers"], ans: 1, exp: "If features are highly correlated (multicollinearity), X^T X becomes singular/near-singular and cannot be inverted. Ridge regression adds λI to fix this." },
+  { week: 2, q: "Ridge regression adds λΣwᵢ² to the loss. The parameter λ controls:", opts: ["Number of features", "Trade-off between fit and weight magnitude (regularization strength)", "Learning rate", "Number of iterations"], ans: 1, exp: "λ is regularization strength. λ=0 → no regularization. Higher λ → smaller weights → simpler model → higher bias, lower variance." },
+  { week: 2, q: "Which method can produce exactly zero coefficients?", opts: ["Ridge", "Least squares", "Lasso", "Both Ridge and Lasso"], ans: 2, exp: "Lasso (L1) uses absolute value penalty. The L1 penalty has corners at zero, causing optimization to land exactly at zero for some coefficients." },
+  { week: 2, q: "PCR (Principal Component Regression) differs from PLS because:", opts: ["PCR is supervised", "PCR uses output Y in dimension reduction", "PCR ignores output Y in dimension reduction", "PCR uses more components"], ans: 2, exp: "PCR first does PCA (ignoring Y) then regresses. PLS finds components that maximize covariance between X and Y simultaneously." },
+  { week: 2, q: "A Gaussian prior on weights θ in MAP estimation is equivalent to:", opts: ["Lasso (L1 regularization)", "Ridge (L2 regularization)", "No regularization", "Dropout"], ans: 1, exp: "MAP with Gaussian prior → adds Σwᵢ² penalty = L2 = Ridge. MAP with Laplace prior → adds Σ|wᵢ| = L1 = Lasso." },
+  { week: 2, q: "In ridge regression, as λ → ∞:", opts: ["Weights become very large", "Weights go to zero", "Model overfits", "No change occurs"], ans: 1, exp: "As λ→∞, the penalty term dominates, forcing all weights toward zero. The model predicts the mean for all inputs." },
+
+  // Week 3
+  { week: 3, q: "Logistic regression uses sigmoid because:", opts: ["Sigmoid is convex", "Sigmoid maps output to (0,1) for probability interpretation", "Sigmoid is linear", "Sigmoid reduces overfitting"], ans: 1, exp: "Sigmoid σ(z) = 1/(1+e^(-z)) maps any real value to (0,1), giving a valid probability. The log-odds = z is linear in features." },
+  { week: 3, q: "Why is MSE not used as loss for logistic regression?", opts: ["MSE is too complex", "MSE + sigmoid creates non-convex loss, making optimization harder", "MSE doesn't measure error", "MSE only works for single class"], ans: 1, exp: "MSE with sigmoid = non-convex loss with multiple local minima. Log-loss with sigmoid = convex, guaranteed global minimum." },
+  { week: 3, q: "LDA assumes features follow which distribution?", opts: ["Uniform", "Bernoulli", "Gaussian", "Exponential"], ans: 2, exp: "LDA assumes P(X|Y=k) ~ Gaussian with the SAME covariance matrix across all classes. QDA allows different covariances per class." },
+  { week: 3, q: "LDA is a _____ model while Logistic Regression is _____:", opts: ["Discriminative, Generative", "Generative, Discriminative", "Both generative", "Both discriminative"], ans: 1, exp: "LDA is generative: models P(X|Y) and uses Bayes to get P(Y|X). Logistic directly models P(Y|X) = discriminative." },
+  { week: 3, q: "The decision boundary of LDA is:", opts: ["Always quadratic", "Linear (in feature space)", "Depends on data", "Circular"], ans: 1, exp: "Even though LDA is a probabilistic model, its decision boundary is LINEAR when covariance matrices are equal across classes." },
+  { week: 3, q: "When would you prefer LDA over Logistic Regression?", opts: ["Large dataset, non-Gaussian features", "Small dataset where Gaussian assumption holds", "When you need probabilities", "When features are correlated"], ans: 1, exp: "LDA's Gaussian assumption provides extra structure that helps with small data. With large data and no distributional assumptions, logistic regression is more robust." },
+
+  // Week 4
+  { week: 4, q: "The perceptron learning rule updates weights:", opts: ["After every prediction", "Only when a misclassification occurs", "Based on gradient", "Using probability"], ans: 1, exp: "Perceptron is mistake-driven: w ← w + η·yᵢ·xᵢ ONLY when prediction is wrong. Correct predictions don't trigger updates." },
+  { week: 4, q: "SVM maximizes the margin because:", opts: ["Larger margin = fewer support vectors", "Larger margin = better generalization (lower VC dimension)", "Larger margin = smaller weights", "Larger margin = faster training"], ans: 1, exp: "Larger margin correlates with lower VC dimension (complexity), which bounds generalization error. Maximum margin SVM has the best generalization guarantees." },
+  { week: 4, q: "Which points completely define the SVM decision boundary?", opts: ["All training points", "Points farthest from boundary", "Support vectors (points closest to boundary)", "Random subset"], ans: 2, exp: "Only support vectors matter. The solution w* = Σ αᵢyᵢxᵢ where αᵢ > 0 only for support vectors. You can delete all other points and get the same boundary." },
+  { week: 4, q: "In soft-margin SVM, increasing C leads to:", opts: ["Larger margin, more violations", "Smaller margin, fewer violations, more overfitting risk", "No change", "Larger regularization"], ans: 1, exp: "C controls trade-off: high C = penalize violations more = want fewer errors = smaller margin = potential overfit. Low C = allow more errors = larger margin = underfit risk." },
+  { week: 4, q: "The RBF kernel K(x,z) = exp(-γ||x-z||²) effectively:", opts: ["Maps to 2D space", "Maps to infinite-dimensional feature space", "Maps to log space", "Reduces dimensions"], ans: 1, exp: "RBF kernel corresponds to mapping to infinite-dimensional space. It measures similarity — points close in input space are highly similar regardless of direction." },
+  { week: 4, q: "Which kernel would you use for linearly non-separable data with no prior knowledge of pattern?", opts: ["Linear", "Polynomial (degree 2)", "RBF (Gaussian)", "None"], ans: 2, exp: "RBF is the default choice for non-linear data — it's a universal kernel, can approximate any continuous function, and only has one hyperparameter γ." },
+
+  // Week 5
+  { week: 5, q: "MLE for linear regression under Gaussian noise assumption is equivalent to:", opts: ["Maximizing L2 regularization", "Minimizing MSE", "Maximizing log-prior", "Minimizing number of features"], ans: 1, exp: "Under Gaussian noise: P(y|x,w) ~ N(w^T x, σ²). Log-likelihood = -1/2σ² Σ(yᵢ-ŷᵢ)² + const. Maximizing = minimizing MSE." },
+  { week: 5, q: "MAP estimation differs from MLE by:", opts: ["Using test data", "Adding a prior on parameters", "Removing the likelihood", "Using cross-validation"], ans: 1, exp: "MAP = argmax P(θ|data) = argmax [P(data|θ)·P(θ)]. The extra P(θ) = prior term is what distinguishes MAP from MLE." },
+  { week: 5, q: "Without activation functions, a multi-layer neural network reduces to:", opts: ["A Bayesian network", "A single linear model", "A decision tree", "A clustering algorithm"], ans: 1, exp: "Without non-linearity: output = W₃(W₂(W₁x)) = (W₃W₂W₁)x = Wx — just one linear transformation. Depth without activation adds nothing." },
+  { week: 5, q: "ReLU is preferred over sigmoid in hidden layers because:", opts: ["ReLU gives probabilities", "ReLU avoids vanishing gradient problem", "ReLU is convex", "ReLU works only on positive data"], ans: 1, exp: "Sigmoid derivative is at most 0.25, causing gradients to shrink exponentially through layers (vanishing). ReLU has derivative 1 for positive inputs." },
+  { week: 5, q: "Backpropagation computes gradients using:", opts: ["Integration by parts", "The chain rule of calculus", "Bayes theorem", "Eigendecomposition"], ans: 1, exp: "Backprop applies chain rule systematically: ∂L/∂w = ∂L/∂a · ∂a/∂z · ∂z/∂w. The chain decomposes across layers." },
+  { week: 5, q: "A Laplace prior on weights in MAP estimation gives:", opts: ["Ridge regression", "Lasso regression", "No regularization", "Elastic net"], ans: 1, exp: "Laplace prior: P(w) ∝ exp(-λ|w|). Log prior = -λ|w|. Adding to negative log-likelihood gives MSE + λΣ|wᵢ| = Lasso." },
+
+  // Week 6
+  { week: 6, q: "Information Gain for splitting in Decision Trees is defined as:", opts: ["Entropy of parent", "Entropy(parent) - Weighted Entropy(children)", "Gini of parent", "Variance of children"], ans: 1, exp: "Information Gain = H(parent) - Σ(|child|/|parent|)·H(child). Choose the split with maximum IG → maximum reduction in uncertainty." },
+  { week: 6, q: "Gini impurity for a pure node (all same class) is:", opts: ["1", "0.5", "0", "Undefined"], ans: 2, exp: "Gini = 1 - Σpₖ². If all same class, p=1 for one class, 0 for others → Gini = 1-1 = 0. Zero means perfect purity." },
+  { week: 6, q: "Post-pruning a decision tree is done to:", opts: ["Speed up training", "Reduce overfitting by removing unnecessary branches", "Increase tree depth", "Add more features"], ans: 1, exp: "Post-pruning removes branches that don't improve generalization. Uses validation set or cost-complexity measure Rα(T) = R(T) + α|T|." },
+  { week: 6, q: "Decision trees are called unstable because:", opts: ["They are slow to train", "Small data changes can lead to very different tree structures", "They can't handle categorical data", "They always overfit"], ans: 1, exp: "High variance: a small change in training data can result in a completely different splitting structure. This is why ensembles (Random Forests) work well." },
+  { week: 6, q: "For regression trees, the splitting criterion is based on:", opts: ["Gini impurity", "Entropy", "Variance reduction (MSE)", "Information gain"], ans: 2, exp: "Regression trees split to minimize variance (MSE) within each child node. Classification trees use Gini or Entropy." },
+
+  // Week 7
+  { week: 7, q: "In K-fold cross-validation, what fraction of data is used for testing in each fold?", opts: ["1/K", "K/n", "(K-1)/K", "1/(K-1)"], ans: 0, exp: "In each of K folds, 1/K of the data is held out for validation. The remaining (K-1)/K trains the model. This repeats K times." },
+  { week: 7, q: "Bootstrap sampling selects n samples from n data points WITH replacement. Approximately what fraction is NOT selected?", opts: ["50%", "63.2%", "36.8%", "25%"], ans: 2, exp: "P(not selected) = (1-1/n)^n → e⁻¹ ≈ 0.368 as n→∞. So ~36.8% are out-of-bag (OOB) samples, used as free validation data." },
+  { week: 7, q: "ROC curve plots:", opts: ["Precision vs Recall", "TPR vs FPR", "Accuracy vs Loss", "Bias vs Variance"], ans: 1, exp: "ROC: TPR (True Positive Rate = Recall) on y-axis vs FPR (False Positive Rate = 1-Specificity) on x-axis, across all thresholds." },
+  { week: 7, q: "AUC = 0.5 means the classifier is:", opts: ["Perfect", "Good", "Equivalent to random guessing", "Slightly better than random"], ans: 2, exp: "AUC=0.5 = ROC curve is diagonal = no discrimination = random. AUC=1 = perfect. AUC<0.5 = worse than random (predicting opposite helps!)." },
+  { week: 7, q: "MDL (Minimum Description Length) principle states:", opts: ["Use the most complex model", "Best model minimizes total code length (model + data given model)", "Use maximum likelihood always", "Avoid regularization"], ans: 1, exp: "MDL: best theory minimizes L(theory) + L(data|theory). More complex theory = shorter data description but longer model description. Formalizes Occam's razor." },
+  { week: 7, q: "Stacking in ensemble learning means:", opts: ["Same as bagging", "Training a meta-learner on predictions of base models", "Boosting sequentially", "Random feature selection"], ans: 1, exp: "Stacking: base models make predictions on validation data → these predictions become features for a meta-learner. Different from bagging (averaging) and boosting (sequential)." },
+  { week: 7, q: "AdaBoost assigns higher weights to:", opts: ["Correctly classified samples", "Misclassified samples", "Random samples", "Largest samples"], ans: 1, exp: "AdaBoost increases weights of misclassified samples after each round, forcing next weak learner to focus on hard cases." },
+
+  // Week 8
+  { week: 8, q: "Naive Bayes classifier assumes features are:", opts: ["Correlated", "Conditionally independent given the class", "Normally distributed", "Equally weighted"], ans: 1, exp: "The 'naive' assumption: P(X₁,...,Xₙ|Y) = ΠP(Xᵢ|Y). Features are independent GIVEN the class label." },
+  { week: 8, q: "Despite its naive assumption, Naive Bayes works well for:", opts: ["Image classification", "Text classification (spam detection)", "Time series prediction", "Clustering"], ans: 1, exp: "Even with violated independence assumption, NB works well for text because relative orderings of class probabilities are often preserved, especially with bag-of-words." },
+  { week: 8, q: "Random Forests add extra randomness compared to bagging by:", opts: ["Using different algorithms", "Also randomly selecting features at each split", "Sampling data differently", "Using deeper trees"], ans: 1, exp: "Random Forest: bootstrap samples + at each split, only √p (classification) or p/3 (regression) features are considered. This decorrelates trees → better variance reduction." },
+  { week: 8, q: "Gradient Boosting builds trees that fit:", opts: ["Original labels", "Pseudo-residuals (negative gradients of loss)", "Random subsets", "Cluster centroids"], ans: 1, exp: "Each tree in gradient boosting fits the pseudo-residuals = -∂L/∂F. For MSE loss, these are just actual residuals (y - ŷ)." },
+  { week: 8, q: "In a Bayesian Network, the joint probability factors as:", opts: ["P(X₁,...,Xₙ) = P(X₁)·P(X₂)·...·P(Xₙ)", "P(X₁,...,Xₙ) = Π P(Xᵢ | Parents(Xᵢ))", "P(X₁,...,Xₙ) = P(Xₙ|Xₙ₋₁)·...·P(X₂|X₁)·P(X₁)", "None of the above"], ans: 1, exp: "BN factorization: P(X₁,...,Xₙ) = Π P(Xᵢ|Pa(Xᵢ)). Each variable is conditionally independent of non-descendants given its parents." },
+  { week: 8, q: "Naive Bayes is a special case of:", opts: ["Logistic regression", "LDA", "Bayesian Network", "Decision Tree"], ans: 2, exp: "NB is a Bayesian Network where class Y is parent of all features X₁,...,Xₙ, and features have no connections between them (independence)." },
+
+  // Week 9
+  { week: 9, q: "In an MRF (Markov Random Field), a node is conditionally independent of all other nodes given:", opts: ["The class label", "Its Markov blanket (neighbors)", "The root node", "All other nodes"], ans: 1, exp: "Markov property in MRF: P(Xᵢ | X_{-i}) = P(Xᵢ | neighbors(Xᵢ)). Given neighbors, a node is independent of everything else." },
+  { week: 9, q: "The partition function Z in MRF is needed to:", opts: ["Compute gradients", "Normalize the distribution (make probabilities sum to 1)", "Remove correlations", "Select features"], ans: 1, exp: "Z = Σ Π ψ_C(X_C) ensures the distribution normalizes. Computing Z is expensive (exponential in general) — a main challenge with MRFs." },
+  { week: 9, q: "In HMM, the Viterbi algorithm solves which problem?", opts: ["Computing P(observations|model)", "Learning model parameters", "Finding the most likely hidden state sequence (decoding)", "Sampling from the model"], ans: 2, exp: "Viterbi (dynamic programming): finds argmax_Z P(Z|X, model). Forward algorithm solves evaluation. Baum-Welch solves learning." },
+  { week: 9, q: "The HMM assumption that the current observation depends only on the current hidden state is called:", opts: ["Markov assumption", "Emission independence assumption", "Stationarity assumption", "Ergodic assumption"], ans: 1, exp: "Emission independence: P(Xₜ|Z₁,...,Zₜ,X₁,...,Xₜ₋₁) = P(Xₜ|Zₜ). Combined with Markov property (Zₜ depends only on Zₜ₋₁), these define HMM." },
+  { week: 9, q: "Belief Propagation is EXACT on:", opts: ["Graphs with cycles", "Trees (singly-connected graphs)", "Complete graphs", "Bipartite graphs"], ans: 1, exp: "Sum-product BP is exact on trees because messages don't cycle. On graphs with loops, Loopy BP is approximate (but often works well in practice)." },
+  { week: 9, q: "Variable Elimination for inference in graphical models works by:", opts: ["Sampling from the posterior", "Systematically summing out (marginalizing) variables one at a time", "Gradient descent on parameters", "Maximum likelihood"], ans: 1, exp: "Variable elimination: P(X) = Σ_Z P(X,Z) = Σ_Z Π factors. By choosing a good elimination ordering, complexity can be managed." },
+
+  // Week 10
+  { week: 10, q: "K-Means is sensitive to outliers because:", opts: ["It uses median", "Centroids are means — pulled strongly by extreme values", "It normalizes data", "It uses all data points equally"], ans: 1, exp: "Centroid = mean of cluster members. Outliers far from cluster center pull the centroid significantly. K-Medoids (uses actual data points as centers) is more robust." },
+  { week: 10, q: "DBSCAN can detect which type of clusters that K-Means cannot?", opts: ["Spherical clusters", "Arbitrarily shaped clusters", "Large clusters only", "Clusters with same size"], ans: 1, exp: "DBSCAN is density-based: finds arbitrarily shaped clusters. K-Means finds Voronoi-like (roughly spherical) clusters. DBSCAN also detects noise points." },
+  { week: 10, q: "BIRCH algorithm uses a CF-tree where CF stands for:", opts: ["Cluster Formation", "Clustering Feature", "Central Factor", "Centroid Feature"], ans: 1, exp: "CF = (n, LS, SS): number of points, linear sum, square sum. CF-tree summarizes clusters hierarchically, allowing single-pass large-scale clustering." },
+  { week: 10, q: "The elbow method for choosing K plots:", opts: ["Within-cluster variance vs K", "Between-cluster distance vs K", "Accuracy vs K", "Silhouette score vs K"], ans: 0, exp: "Plot SSE (within-cluster sum of squares) vs K. As K increases, SSE decreases. The 'elbow' point where decrease slows = good choice of K." },
+  { week: 10, q: "CURE (Clustering Using REpresentatives) uses multiple representative points and shrinks them toward centroid to:", opts: ["Speed up computation", "Handle arbitrary shapes and reduce outlier sensitivity", "Increase cluster count", "Perform feature selection"], ans: 1, exp: "CURE: multiple scattered representatives per cluster (handles shape) + shrink toward centroid by factor α (reduces outlier effect). Best of K-Means + hierarchical." },
+  { week: 10, q: "In DBSCAN, a noise point is:", opts: ["The cluster centroid", "A core point", "A point that is not in any cluster (neither core nor border)", "A border point"], ans: 2, exp: "Noise = points with fewer than minPts points in ε-neighborhood AND not reachable from any core point. These are outliers detected by DBSCAN." },
+
+  // Week 11
+  { week: 11, q: "In GMM, each data point has a 'responsibility' rᵢₖ which represents:", opts: ["Hard assignment to cluster k", "Probability that point xᵢ was generated by component k", "Distance to centroid k", "Weight of component k"], ans: 1, exp: "rᵢₖ = P(Zᵢ=k|xᵢ,θ) — the posterior probability that component k generated point xᵢ. This is the E-step in EM. Unlike K-Means, assignments are soft/probabilistic." },
+  { week: 11, q: "K-Means is a special case of GMM where:", opts: ["Covariance matrices are full", "Covariance matrices are spherical and equal, and EM becomes hard assignment", "There are infinite components", "Mixing coefficients are equal"], ans: 1, exp: "K-Means = GMM with Σₖ = σ²I (same spherical covariance) + hard (not soft) assignments. The E-step becomes nearest-centroid assignment." },
+  { week: 11, q: "The EM algorithm is guaranteed to:", opts: ["Find global maximum of likelihood", "Monotonically increase log-likelihood at each step", "Converge in fixed iterations", "Work only for Gaussian distributions"], ans: 1, exp: "EM monotonically increases log-likelihood at each E+M step. This guarantees convergence but only to a LOCAL maximum." },
+  { week: 11, q: "Why can't we directly apply MLE to GMM?", opts: ["GMM has too many parameters", "Log of sum (log Σ πₖ N(x|μₖ,Σₖ)) has no closed form solution", "MLE doesn't work for mixtures", "GMM is non-parametric"], ans: 1, exp: "log P(X|θ) = Σᵢ log [Σₖ πₖN(xᵢ|μₖ,Σₖ)]. The log-of-sum makes this intractable. EM introduces latent variables to get around this." },
+  { week: 11, q: "In the M-step of EM for GMM, the new mean μₖ is computed as:", opts: ["Arithmetic mean of all points", "Weighted mean with weights = responsibilities rᵢₖ", "Median of cluster members", "Random reinitialization"], ans: 1, exp: "μₖ = (1/Nₖ) Σᵢ rᵢₖ xᵢ where Nₖ = Σᵢ rᵢₖ. Points closer to cluster k (higher responsibility) contribute more." },
+
+  // Week 12
+  { week: 12, q: "VC dimension of linear classifiers in d-dimensional space is:", opts: ["d", "d+1", "2d", "d²"], ans: 1, exp: "VC-dim of hyperplanes in ℝᵈ = d+1. You can shatter any d+1 points in general position. This connects model complexity to number of parameters." },
+  { week: 12, q: "PAC learning sample complexity bound n ≥ (1/ε)[ln|H| + ln(1/δ)] shows that more samples are needed when:", opts: ["ε is large", "Hypothesis class |H| is large and δ is small (want high confidence)", "δ is large", "ε and δ are both large"], ans: 1, exp: "More samples needed for: smaller ε (want precise accuracy), smaller δ (want high confidence), larger |H| (more complex hypothesis class)." },
+  { week: 12, q: "In Reinforcement Learning, the discount factor γ controls:", opts: ["How fast agent learns", "How much future rewards are worth compared to immediate rewards", "Exploration vs exploitation", "State space size"], ans: 1, exp: "γ ∈ [0,1]: γ=0 → greedy (immediate rewards only), γ=1 → equal weight to all future rewards. Higher γ = more far-sighted agent." },
+  { week: 12, q: "Q-learning update Q(s,a) ← Q(s,a) + α[r + γ·max_a' Q(s',a') - Q(s,a)]. The term r + γ·max_a' Q(s',a') is called:", opts: ["Policy gradient", "TD target", "Advantage function", "Bellman residual"], ans: 1, exp: "r + γ·max_a' Q(s',a') = TD target. The difference [TD target - Q(s,a)] = TD error. Q-learning converges to optimal Q* with appropriate learning rate." },
+
+  // Mixed advanced
+  { week: 0, q: "The covariance matrix Σ of a multivariate Gaussian captures:", opts: ["Means of each feature", "Variances and correlations between features", "Number of dimensions", "Class probabilities"], ans: 1, exp: "Σᵢⱼ = Cov(Xᵢ, Xⱼ). Diagonal = variances, off-diagonal = covariances (correlations). PCA/LDA/GMM all depend on this." },
+  { week: 3, q: "Log-odds in logistic regression log(P(Y=1)/P(Y=0)) equals:", opts: ["σ(w^T x)", "w^T x + b (linear in features)", "exp(w^T x)", "P(Y=1|X)"], ans: 1, exp: "This is a key insight! Log-odds = logit = w^T x + b — perfectly linear. Logistic regression is actually a LINEAR model of the log-odds." },
+  { week: 5, q: "Full Bayesian estimation differs from MAP by:", opts: ["Using gradient descent", "Computing full posterior distribution over θ, not just point estimate", "Ignoring prior", "Using cross-validation"], ans: 1, exp: "MAP: θ_MAP = argmax P(θ|data) — just one point. Bayesian: computes full P(θ|data) and integrates over all θ for predictions — captures uncertainty." },
+  { week: 7, q: "In AdaBoost, the weight αₘ = (1/2)ln((1-εₘ)/εₘ) of a weak learner is large when:", opts: ["εₘ is close to 0.5", "εₘ is close to 0 (very accurate learner)", "εₘ is close to 1", "εₘ is exactly 0.5"], ans: 1, exp: "αₘ → ∞ as εₘ → 0. A very accurate learner gets more weight. If εₘ = 0.5 (random), α = 0 (no weight). If εₘ > 0.5, α < 0." },
+  { week: 9, q: "The Baum-Welch algorithm for HMMs is an application of:", opts: ["Gradient descent", "EM algorithm (Expectation-Maximization)", "Viterbi decoding", "Belief propagation"], ans: 1, exp: "Baum-Welch = EM for HMMs. E-step computes forward-backward probabilities. M-step updates A (transition), B (emission), π (initial)." },
+  { week: 6, q: "What is the main advantage of using Information Gain Ratio (C4.5) over Information Gain (ID3)?", opts: ["Faster computation", "Reduces bias toward features with many categories/values", "Works only for binary features", "Handles missing values"], ans: 1, exp: "IG favors features with many values (e.g., unique ID). IGR = IG/SplitInfo normalizes by feature's intrinsic information, reducing this bias." },
+  { week: 10, q: "Complete linkage in hierarchical clustering tends to produce:", opts: ["Loose, chained clusters", "Compact, roughly spherical clusters", "Clusters of equal size", "Only 2 clusters"], ans: 1, exp: "Complete linkage: distance = max between any two points in different clusters. This pulls clusters apart until farthest points merge → compact clusters. Single linkage can create chains." },
+  { week: 11, q: "If GMM has K=1 component, it reduces to:", opts: ["K-Means", "A single Gaussian distribution fitted by MLE", "Uniform distribution", "Decision tree"], ans: 1, exp: "K=1 GMM: P(x) = N(x; μ, Σ). EM M-step: μ = sample mean, Σ = sample covariance. Same as MLE for single Gaussian." },
+  { week: 8, q: "In Gradient Boosting with squared loss, the pseudo-residuals are simply:", opts: ["Sign of error", "Actual residuals (yᵢ - Fₘ₋₁(xᵢ))", "Log of error", "Squared error"], ans: 1, exp: "-∂L/∂F for MSE: L = (y-F)²/2, ∂L/∂F = -(y-F). Pseudo-residual = y-F = actual residual. For other losses, pseudo-residuals differ." },
+];
+
+// ============================================================
+// CHEAT SHEET DATA
+// ============================================================
+const CHEAT_DATA = [
+  { title: "Probability Triggers", color: "#6c63ff", items: [
+    "P(A|B): 'given that'",
+    "Bayes: 'reverse prob'",
+    "E[X]: average outcome",
+    "Var(X): spread"
+  ]},
+  { title: "Regression", color: "#43e97b", items: [
+    "Linear: MSE + normal eq",
+    "Ridge: +λΣw² → shrink",
+    "Lasso: +λΣ|w| → sparse",
+    "PCR: PCA then regress",
+    "PLS: uses Y in reduction"
+  ]},
+  { title: "Classification Models", color: "#f7971e", items: [
+    "Logistic: sigmoid, P(Y|X)",
+    "LDA: Gaussian P(X|Y)",
+    "SVM: max margin",
+    "NB: conditional indep"
+  ]},
+  { title: "Bias-Variance", color: "#ff6584", items: [
+    "Error = Bias² + Var + Noise",
+    "High Bias = underfit",
+    "High Var = overfit",
+    "Noise = irreducible"
+  ]},
+  { title: "Ensemble Methods", color: "#a18cd1", items: [
+    "Bagging → reduce Variance",
+    "Boosting → reduce Bias",
+    "RF = Bagging + rand feat",
+    "Stacking = meta-learner"
+  ]},
+  { title: "Evaluation", color: "#4facfe", items: [
+    "Precision = TP/(TP+FP)",
+    "Recall = TP/(TP+FN)",
+    "F1 = harmonic mean",
+    "AUC=0.5: random",
+    "ROC: TPR vs FPR"
+  ]},
+  { title: "Clustering", color: "#43e97b", items: [
+    "K-Means: spherical, hard",
+    "DBSCAN: arbitrary shape",
+    "GMM: soft, EM",
+    "CURE: multi-rep points"
+  ]},
+  { title: "Neural Nets", color: "#f093fb", items: [
+    "Backprop = chain rule",
+    "ReLU: no vanish grad",
+    "Sigmoid: P(0,1) output",
+    "Vanishing: deep + sigmoid"
+  ]},
+  { title: "MLE/MAP/Bayes", color: "#ff6584", items: [
+    "MLE: max P(data|θ)",
+    "MAP: + prior P(θ)",
+    "MAP+Gaussian = Ridge",
+    "MAP+Laplace = Lasso"
+  ]},
+  { title: "Graphical Models", color: "#6c63ff", items: [
+    "BN: DAG, directed",
+    "MRF: undirected, Z",
+    "HMM: hidden states",
+    "BP exact on trees"
+  ]},
+  { title: "Decision Trees", color: "#4facfe", items: [
+    "Gini = 1 - Σpₖ²",
+    "IG = H(P) - ΣH(Cᵢ)",
+    "Pruning: reduce overfit",
+    "Unstable = high variance"
+  ]},
+  { title: "Feature Scaling", color: "#a18cd1", items: [
+    "Normalize: [0,1]",
+    "Standardize: μ=0,σ=1",
+    "KNN, SVM need scaling",
+    "Trees don't need it"
+  ]},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentWeek = null;
+let mcqState = {};
+let answered = 0;
+let correct = 0;
+let activeFilter = "all";
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  renderWeekGrid();
+  renderMCQs("all");
+  renderCheatSheet();
+  renderDiagrams();
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// WEEKS
+// ============================================================
+function renderWeekGrid() {
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML = WEEKS.map(w => `
+    <div class="week-card" id="wcard-${w.id}" onclick="showWeek(${w.id})">
+      <div class="week-num">Week ${w.id}</div>
+      <div class="week-title">${w.short}</div>
+    </div>
+  `).join('');
+}
+
+function showWeek(id) {
+  const week = WEEKS[id];
+  document.getElementById('week-list').style.display = 'none';
+  const detailView = document.getElementById('week-detail-view');
+  detailView.innerHTML = `
+    <button class="back-btn" onclick="backToWeeks()">← All Weeks</button>
+    <div class="week-header">
+      <h2>Week ${week.id}: ${week.short}</h2>
+      <p>${week.title}</p>
+    </div>
+    ${week.topics.map((topic, i) => `
+      <div class="collapsible-section">
+        <button class="collapsible-btn" onclick="toggleSection(this)">
+          <span>${topic.name}</span>
+          <span class="tag tag-${topic.tag}">${topic.tag === 'high' ? '🔥 HIGH PRIORITY' : '⚡ MEDIUM'}</span>
+        </button>
+        <div class="collapsible-content open">
+          ${topic.content}
+        </div>
+      </div>
+    `).join('')}
+    <div class="section-title">Questions for Week ${id}</div>
+    ${renderWeekMCQsInline(id)}
+  `;
+  detailView.style.display = 'block';
+}
+
+function renderWeekMCQsInline(weekId) {
+  const qs = MCQS.filter(q => q.week === weekId);
+  if (!qs.length) return '<p style="color:var(--muted);font-size:0.8rem">No specific MCQs for this week.</p>';
+  return qs.map((q, i) => renderMCQCard(q, `inline-w${weekId}-${i}`)).join('');
+}
+
+function backToWeeks() {
+  document.getElementById('week-list').style.display = 'block';
+  document.getElementById('week-detail-view').style.display = 'none';
+}
+
+function toggleSection(btn) {
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('open');
+}
+
+// ============================================================
+// MCQs
+// ============================================================
+function renderMCQs(filter) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  
+  const container = document.getElementById('mcqContainer');
+  const filtersEl = document.getElementById('mcqFilters');
+  
+  // Build filters
+  filtersEl.innerHTML = `
+    <button class="filter-btn ${filter === 'all' ? 'active' : ''}" onclick="renderMCQs('all')">All (${MCQS.length})</button>
+    ${WEEKS.map(w => {
+      const count = MCQS.filter(q => q.week === w.id).length;
+      return count > 0 ? `<button class="filter-btn ${filter == w.id ? 'active' : ''}" onclick="renderMCQs(${w.id})">Week ${w.id} (${count})</button>` : '';
+    }).join('')}
+  `;
+  
+  const filtered = filter === 'all' ? MCQS : MCQS.filter(q => q.week === parseInt(filter));
+  
+  container.innerHTML = filtered.map((q, i) => {
+    const globalIdx = MCQS.indexOf(q);
+    return renderMCQCard(q, `mcq-${globalIdx}`);
+  }).join('');
+  
+  updateScore();
+}
+
+function renderMCQCard(q, id) {
+  const state = mcqState[id];
+  const cardClass = state !== undefined ? (state === q.ans ? 'correct' : 'wrong') : '';
+  return `
+    <div class="mcq-card ${cardClass}" id="card-${id}">
+      <div class="mcq-meta">
+        <span class="tag tag-algo">Week ${q.week}</span>
+      </div>
+      <div class="mcq-q">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, oi) => {
+          let cls = '';
+          if (state !== undefined) {
+            if (oi === q.ans) cls = 'correct-ans';
+            else if (oi === state) cls = 'wrong-ans';
+          }
+          return `<button class="option ${cls}" ${state !== undefined ? 'disabled' : ''} onclick="answerMCQ('${id}', ${oi}, ${q.ans}, this)">${String.fromCharCode(65+oi)}. ${opt}</button>`;
+        }).join('')}
+      </div>
+      <div class="explanation ${state !== undefined ? 'show' : ''}" id="exp-${id}">💡 ${q.exp}</div>
+    </div>
+  `;
+}
+
+function answerMCQ(id, chosen, correct_ans, btn) {
+  if (mcqState[id] !== undefined) return;
+  mcqState[id] = chosen;
+  
+  const card = document.getElementById('card-' + id);
+  const allOpts = card.querySelectorAll('.option');
+  allOpts.forEach((opt, i) => {
+    opt.disabled = true;
+    if (i === correct_ans) opt.classList.add('correct-ans');
+    else if (i === chosen) opt.classList.add('wrong-ans');
+  });
+  
+  const exp = document.getElementById('exp-' + id);
+  exp.classList.add('show');
+  
+  if (chosen === correct_ans) card.classList.add('correct');
+  else card.classList.add('wrong');
+  
+  updateScore();
+}
+
+function updateScore() {
+  const total = Object.keys(mcqState).length;
+  const corr = Object.entries(mcqState).filter(([id, chosen]) => {
+    const idx = parseInt(id.split('-')[1]);
+    return chosen === MCQS[idx]?.ans;
+  }).length;
+  
+  document.getElementById('scoreNum').textContent = `${corr}/${total}`;
+  document.getElementById('progressFill').style.width = total > 0 ? `${(total/MCQS.length)*100}%` : '0%';
+}
+
+function resetMCQ() {
+  mcqState = {};
+  renderMCQs(activeFilter);
+}
+
+// ============================================================
+// CHEAT SHEET
+// ============================================================
+function renderCheatSheet() {
+  const grid = document.getElementById('cheatGrid');
+  grid.innerHTML = CHEAT_DATA.map(card => `
+    <div class="cheat-card">
+      <h4 style="color:${card.color}">${card.title}</h4>
+      ${card.items.map(item => `<p>• ${item}</p>`).join('')}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// DIAGRAMS
+// ============================================================
+function renderDiagrams() {
+  document.getElementById('diagramsContainer').innerHTML = `
+    <div class="section-title">📊 Key Visual Concepts</div>
+
+    <div class="concept-box">
+      <h4>Bias-Variance Tradeoff</h4>
+      <div class="diagram">
+        <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#888"/>
+            </marker>
+          </defs>
+          <!-- Axes -->
+          <line x1="40" y1="170" x2="370" y2="170" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+          <line x1="40" y1="170" x2="40" y2="20" stroke="#444" stroke-width="1.5" marker-end="url(#ah)"/>
+          <text x="200" y="190" text-anchor="middle" fill="#888" font-size="11">Model Complexity →</text>
+          <text x="15" y="100" text-anchor="middle" fill="#888" font-size="11" transform="rotate(-90,15,100)">Error →</text>
+          <!-- Bias² curve -->
+          <path d="M 55,25 Q 200,30 350,155" stroke="#ff6584" stroke-width="2" fill="none"/>
+          <text x="360" y="150" fill="#ff6584" font-size="10">Bias²</text>
+          <!-- Variance curve -->
+          <path d="M 55,160 Q 200,130 350,30" stroke="#6c63ff" stroke-width="2" fill="none"/>
+          <text x="360" y="28" fill="#6c63ff" font-size="10">Variance</text>
+          <!-- Total error -->
+          <path d="M 55,60 Q 150,80 220,80 Q 290,85 350,100" stroke="#43e97b" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
+          <text x="200" y="68" fill="#43e97b" font-size="10">Total Error</text>
+          <!-- Optimal point -->
+          <line x1="210" y1="170" x2="210" y2="75" stroke="#f7971e" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="212" y="168" fill="#f7971e" font-size="9">Optimal</text>
+          <!-- Labels -->
+          <text x="80" y="185" fill="#888" font-size="9">Underfit</text>
+          <text x="300" y="185" fill="#888" font-size="9">Overfit</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h4>SVM: Margin Maximization</h4>
+      <div class="diagram">
+        <svg viewBox="0 0 380 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Class + points -->
+          <circle cx="80" cy="60" r="6" fill="#ff6584" opacity="0.8"/>
+          <circle cx="100" cy="90" r="6" fill="#ff6584" opacity="0.8"/>
+          <circle cx="70" cy="110" r="6" fill="#ff6584" opacity="0.8"/>
+          <circle cx="120" cy="70" r="6" fill="#ff6584" opacity="0.8"/>
+          <circle cx="60" cy="140" r="6" fill="#ff6584" opacity="0.8"/>
+          <!-- Class - points -->
+          <rect x="250" y="55" width="12" height="12" fill="#6c63ff" opacity="0.8"/>
+          <rect x="280" y="80" width="12" height="12" fill="#6c63ff" opacity="0.8"/>
+          <rect x="260" y="120" width="12" height="12" fill="#6c63ff" opacity="0.8"/>
+          <rect x="300" y="100" width="12" height="12" fill="#6c63ff" opacity="0.8"/>
+          <rect x="320" y="55" width="12" height="12" fill="#6c63ff" opacity="0.8"/>
+          <!-- Decision boundary -->
+          <line x1="185" y1="20" x2="185" y2="185" stroke="white" stroke-width="2"/>
+          <!-- Margins -->
+          <line x1="145" y1="20" x2="145" y2="185" stroke="#888" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="225" y1="20" x2="225" y2="185" stroke="#888" stroke-width="1" stroke-dasharray="4,3"/>
+          <!-- Support vectors highlighted -->
+          <circle cx="120" cy="70" r="10" fill="none" stroke="#43e97b" stroke-width="2"/>
+          <rect x="248" y="78" width="16" height="16" fill="none" stroke="#43e97b" stroke-width="2"/>
+          <!-- Margin annotation -->
+          <line x1="145" y1="30" x2="225" y2="30" stroke="#f7971e" stroke-width="1" marker-end="url(#ah)"/>
+          <line x1="225" y1="30" x2="145" y2="30" stroke="#f7971e" stroke-width="1"/>
+          <text x="185" y="22" text-anchor="middle" fill="#f7971e" font-size="10">margin = 2/||w||</text>
+          <!-- Labels -->
+          <text x="80" y="185" fill="#ff6584" font-size="11">Class +1</text>
+          <text x="270" y="185" fill="#6c63ff" font-size="11">Class -1</text>
+          <text x="185" y="200" text-anchor="middle" fill="white" font-size="10">Decision Boundary</text>
+          <text x="130" y="100" fill="#43e97b" font-size="9">Support</text>
+          <text x="130" y="110" fill="#43e97b" font-size="9">Vectors</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h4>Neural Network Architecture</h4>
+      <div class="diagram">
+        <svg viewBox="0 0 380 180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Connections (background) -->
+          <g stroke="#333" stroke-width="0.8" opacity="0.5">
+            <!-- input to hidden1 -->
+            <line x1="60" y1="50" x2="140" y2="40"/> <line x1="60" y1="50" x2="140" y2="80"/>
+            <line x1="60" y1="50" x2="140" y2="120"/> <line x1="60" y1="50" x2="140" y2="160"/>
+            <line x1="60" y1="90" x2="140" y2="40"/> <line x1="60" y1="90" x2="140" y2="80"/>
+            <line x1="60" y1="90" x2="140" y2="120"/> <line x1="60" y1="90" x2="140" y2="160"/>
+            <line x1="60" y1="130" x2="140" y2="40"/> <line x1="60" y1="130" x2="140" y2="80"/>
+            <line x1="60" y1="130" x2="140" y2="120"/> <line x1="60" y1="130" x2="140" y2="160"/>
+            <!-- hidden1 to hidden2 -->
+            <line x1="160" y1="40" x2="240" y2="60"/> <line x1="160" y1="40" x2="240" y2="100"/>
+            <line x1="160" y1="40" x2="240" y2="140"/> <line x1="160" y1="80" x2="240" y2="60"/>
+            <line x1="160" y1="80" x2="240" y2="100"/> <line x1="160" y1="80" x2="240" y2="140"/>
+            <line x1="160" y1="120" x2="240" y2="60"/> <line x1="160" y1="120" x2="240" y2="100"/>
+            <line x1="160" y1="120" x2="240" y2="140"/> <line x1="160" y1="160" x2="240" y2="60"/>
+            <line x1="160" y1="160" x2="240" y2="100"/> <line x1="160" y1="160" x2="240" y2="140"/>
+            <!-- hidden2 to output -->
+            <line x1="260" y1="60" x2="320" y2="70"/> <line x1="260" y1="60" x2="320" y2="110"/>
+            <line x1="260" y1="100" x2="320" y2="70"/> <line x1="260" y1="100" x2="320" y2="110"/>
+            <line x1="260" y1="140" x2="320" y2="70"/> <line x1="260" y1="140" x2="320" y2="110"/>
+          </g>
+          <!-- Input layer -->
+          <circle cx="60" cy="50" r="14" fill="#1a1a3e" stroke="#6c63ff" stroke-width="2"/>
+          <circle cx="60" cy="90" r="14" fill="#1a1a3e" stroke="#6c63ff" stroke-width="2"/>
+          <circle cx="60" cy="130" r="14" fill="#1a1a3e" stroke="#6c63ff" stroke-width="2"/>
+          <text x="60" y="54" text-anchor="middle" fill="#6c63ff" font-size="9">x₁</text>
+          <text x="60" y="94" text-anchor="middle" fill="#6c63ff" font-size="9">x₂</text>
+          <text x="60" y="134" text-anchor="middle" fill="#6c63ff" font-size="9">x₃</text>
+          <!-- Hidden layer 1 -->
+          <circle cx="150" cy="40" r="14" fill="#1a1a3e" stroke="#f093fb" stroke-width="2"/>
+          <circle cx="150" cy="80" r="14" fill="#1a1a3e" stroke="#f093fb" stroke-width="2"/>
+          <circle cx="150" cy="120" r="14" fill="#1a1a3e" stroke="#f093fb" stroke-width="2"/>
+          <circle cx="150" cy="160" r="14" fill="#1a1a3e" stroke="#f093fb" stroke-width="2"/>
+          <!-- Hidden layer 2 -->
+          <circle cx="250" cy="60" r="14" fill="#1a1a3e" stroke="#f093fb" stroke-width="2"/>
+          <circle cx="250" cy="100" r="14" fill="#1a1a3e" stroke="#f093fb" stroke-width="2"/>
+          <circle cx="250" cy="140" r="14" fill="#1a1a3e" stroke="#f093fb" stroke-width="2"/>
+          <!-- Output layer -->
+          <circle cx="330" cy="70" r="14" fill="#1a1a3e" stroke="#43e97b" stroke-width="2"/>
+          <circle cx="330" cy="110" r="14" fill="#1a1a3e" stroke="#43e97b" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="60" y="168" text-anchor="middle" fill="#6c63ff" font-size="9">Input</text>
+          <text x="150" y="178" text-anchor="middle" fill="#f093fb" font-size="9">Hidden 1</text>
+          <text x="250" y="162" text-anchor="middle" fill="#f093fb" font-size="9">Hidden 2</text>
+          <text x="330" y="132" text-anchor="middle" fill="#43e97b" font-size="9">Output</text>
+          <!-- Backprop arrow -->
+          <path d="M 330,155 Q 190,175 60,155" stroke="#ff6584" stroke-width="1.5" fill="none" stroke-dasharray="4,2" marker-end="url(#ah)"/>
+          <text x="195" y="178" text-anchor="middle" fill="#ff6584" font-size="9">← Backpropagation (chain rule)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h4>EM Algorithm for GMM — Flowchart</h4>
+      <div class="diagram">
+        <svg viewBox="0 0 380 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- Init -->
+          <rect x="130" y="10" width="120" height="35" rx="6" fill="rgba(108,99,255,0.2)" stroke="#6c63ff" stroke-width="1.5"/>
+          <text x="190" y="32" text-anchor="middle" fill="#a8a0ff" font-size="11">Initialize π, μ, Σ</text>
+          <!-- E-step -->
+          <rect x="100" y="75" width="180" height="50" rx="6" fill="rgba(240,147,251,0.15)" stroke="#f093fb" stroke-width="1.5"/>
+          <text x="190" y="97" text-anchor="middle" fill="#f093fb" font-size="11">E-Step</text>
+          <text x="190" y="113" text-anchor="middle" fill="#ccc" font-size="9">Compute responsibilities rᵢₖ</text>
+          <!-- M-step -->
+          <rect x="100" y="155" width="180" height="50" rx="6" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+          <text x="190" y="177" text-anchor="middle" fill="#43e97b" font-size="11">M-Step</text>
+          <text x="190" y="193" text-anchor="middle" fill="#ccc" font-size="9">Update μ, Σ, π using rᵢₖ</text>
+          <!-- Converge check -->
+          <ellipse cx="190" cy="240" rx="80" ry="22" fill="rgba(247,151,30,0.15)" stroke="#f7971e" stroke-width="1.5"/>
+          <text x="190" y="244" text-anchor="middle" fill="#f7971e" font-size="11">Converged?</text>
+          <!-- Arrows -->
+          <line x1="190" y1="45" x2="190" y2="75" stroke="#888" stroke-width="1.5" marker-end="url(#ah)"/>
+          <line x1="190" y1="125" x2="190" y2="155" stroke="#888" stroke-width="1.5" marker-end="url(#ah)"/>
+          <line x1="190" y1="205" x2="190" y2="218" stroke="#888" stroke-width="1.5" marker-end="url(#ah)"/>
+          <!-- No loop back -->
+          <path d="M 110,240 Q 40,240 40,115 Q 40,75 100,90" stroke="#ff6584" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+          <text x="25" y="185" fill="#ff6584" font-size="9">No</text>
+          <!-- Yes -->
+          <line x1="270" y1="240" x2="330" y2="240" stroke="#43e97b" stroke-width="1.5" marker-end="url(#ah)"/>
+          <text x="335" y="244" fill="#43e97b" font-size="10">Done</text>
+          <text x="275" y="233" fill="#43e97b" font-size="9">Yes</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h4>Confusion Matrix & Metrics</h4>
+      <div class="diagram">
+        <svg viewBox="0 0 380 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Matrix -->
+          <rect x="110" y="50" width="80" height="60" fill="rgba(67,233,123,0.2)" stroke="#43e97b" stroke-width="1.5"/>
+          <rect x="190" y="50" width="80" height="60" fill="rgba(255,101,132,0.1)" stroke="#ff6584" stroke-width="1"/>
+          <rect x="110" y="110" width="80" height="60" fill="rgba(255,101,132,0.1)" stroke="#ff6584" stroke-width="1"/>
+          <rect x="190" y="110" width="80" height="60" fill="rgba(67,233,123,0.2)" stroke="#43e97b" stroke-width="1.5"/>
+          <!-- Values -->
+          <text x="150" y="85" text-anchor="middle" fill="#43e97b" font-size="14" font-weight="bold">TP</text>
+          <text x="230" y="85" text-anchor="middle" fill="#ff6584" font-size="14" font-weight="bold">FP</text>
+          <text x="150" y="145" text-anchor="middle" fill="#ff6584" font-size="14" font-weight="bold">FN</text>
+          <text x="230" y="145" text-anchor="middle" fill="#43e97b" font-size="14" font-weight="bold">TN</text>
+          <!-- Headers -->
+          <text x="150" y="42" text-anchor="middle" fill="#888" font-size="10">Pred +</text>
+          <text x="230" y="42" text-anchor="middle" fill="#888" font-size="10">Pred -</text>
+          <text x="95" y="85" text-anchor="end" fill="#888" font-size="10">Actual +</text>
+          <text x="95" y="145" text-anchor="end" fill="#888" font-size="10">Actual -</text>
+          <!-- Formulas -->
+          <text x="300" y="80" fill="#ccc" font-size="10">Precision=</text>
+          <text x="300" y="93" fill="#43e97b" font-size="10" font-family="monospace">TP/(TP+FP)</text>
+          <text x="300" y="115" fill="#ccc" font-size="10">Recall=</text>
+          <text x="300" y="128" fill="#6c63ff" font-size="10" font-family="monospace">TP/(TP+FN)</text>
+          <text x="300" y="150" fill="#ccc" font-size="10">F1=</text>
+          <text x="300" y="163" fill="#f7971e" font-size="10" font-family="monospace">2·P·R/(P+R)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <h4>K-Means vs GMM: Hard vs Soft Assignment</h4>
+      <div class="diagram">
+        <svg viewBox="0 0 380 160" xmlns="http://www.w3.org/2000/svg">
+          <!-- K-Means (hard) -->
+          <text x="95" y="18" text-anchor="middle" fill="#f7971e" font-size="11" font-weight="bold">K-Means (Hard)</text>
+          <circle cx="60" cy="60" r="20" fill="none" stroke="#ff6584" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <circle cx="130" cy="60" r="20" fill="none" stroke="#6c63ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="60" y="60" text-anchor="middle" fill="#ff6584" font-size="9">C1: 100%</text>
+          <text x="130" y="60" text-anchor="middle" fill="#6c63ff" font-size="9">C2: 0%</text>
+          <!-- Point A -->
+          <circle cx="80" cy="80" r="5" fill="#fff"/>
+          <text x="80" y="100" text-anchor="middle" fill="#ccc" font-size="9">Point → C1 only</text>
+          <line x1="80" y1="78" x2="66" y2="66" stroke="#ff6584" stroke-width="1.5"/>
+          <!-- GMM (soft) -->
+          <text x="285" y="18" text-anchor="middle" fill="#43e97b" font-size="11" font-weight="bold">GMM (Soft)</text>
+          <circle cx="250" cy="60" r="20" fill="none" stroke="#ff6584" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <circle cx="320" cy="60" r="20" fill="none" stroke="#6c63ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="250" y="60" text-anchor="middle" fill="#ff6584" font-size="9">C1</text>
+          <text x="320" y="60" text-anchor="middle" fill="#6c63ff" font-size="9">C2</text>
+          <!-- Point B -->
+          <circle cx="280" cy="75" r="5" fill="#fff"/>
+          <text x="280" y="100" text-anchor="middle" fill="#ccc" font-size="9">Point → 70% C1, 30% C2</text>
+          <line x1="278" y1="72" x2="260" y2="64" stroke="#ff6584" stroke-width="1.5"/>
+          <line x1="282" y1="72" x2="312" y2="64" stroke="#6c63ff" stroke-width="1"/>
+          <text x="268" y="68" fill="#ff6584" font-size="8">70%</text>
+          <text x="288" y="68" fill="#6c63ff" font-size="8">30%</text>
+          <text x="190" y="140" text-anchor="middle" fill="#888" font-size="9">GMM handles uncertainty & overlapping clusters</text>
+        </svg>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+</body>
+</html>
